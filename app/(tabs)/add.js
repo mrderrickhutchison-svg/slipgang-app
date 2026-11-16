@@ -136,7 +136,7 @@ export default function AddBet() {
     }
 
     setLoading(false);
-    Alert.alert('Screenshot saved!', "Automatic reading isn't available yet — please use the Paste tab to add this bet's details.");
+    Alert.alert('Screenshot saved!', "Automatic reading isn't available yet. Please use the Paste tab to add this bet's details.");
     setScreenshot(null);
   };
 
@@ -375,7 +375,7 @@ export default function AddBet() {
               )}
 
               <Text style={styles.helperNote}>
-                Screenshot reading is coming soon. For now, use Paste for instant tracking — it's faster and more accurate.
+                Screenshot reading is coming soon. For now, use Paste for instant tracking, since it's faster and more accurate.
               </Text>
 
               <TouchableOpacity
@@ -501,7 +501,7 @@ export default function AddBet() {
                         ))}
                       </View>
                       {editedBet.legs.length === 0 && (
-                        <Text style={styles.previewEmpty}>No legs left — add at least one to save.</Text>
+                        <Text style={styles.previewEmpty}>No legs left. Add at least one to save.</Text>
                       )}
 
                       <TouchableOpacity

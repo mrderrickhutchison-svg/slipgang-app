@@ -10,6 +10,7 @@ export default function Settings() {
   const { resetOnboarding } = useOnboarding();
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -29,6 +30,31 @@ export default function Settings() {
     router.replace('/onboarding');
   };
 
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account?',
+      'This permanently deletes your account, your bets, your picks, and removes you from all gangs. This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            setDeleting(true);
+            const { error } = await supabase.rpc('delete_my_account');
+            setDeleting(false);
+            if (error) {
+              Alert.alert('Error', error.message);
+              return;
+            }
+            await supabase.auth.signOut();
+            Alert.alert('Account Deleted', 'Your account has been deleted.');
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}><Text style={styles.headerTitle}>Settings</Text></View>
@@ -44,7 +70,7 @@ export default function Settings() {
         <TouchableOpacity style={styles.upgradeCard}>
           <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
           <Text style={styles.upgradeDesc}>Auto-sync from all sportsbooks, unlimited bets, smart alerts, and full analytics.</Text>
-          <View style={styles.upgradeBtn}><Text style={styles.upgradeBtnText}>$9.99/mo — Coming Soon</Text></View>
+          <View style={styles.upgradeBtn}><Text style={styles.upgradeBtnText}>Coming Soon ($9.99/mo)</Text></View>
         </TouchableOpacity>
 
         <Text style={styles.sectionTitle}>Preferences</Text>
@@ -73,12 +99,20 @@ export default function Settings() {
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity
+          style={[styles.deleteAccountBtn, deleting && { opacity: 0.6 }]}
+          onPress={handleDeleteAccount}
+          disabled={deleting}
+        >
+          <Text style={styles.deleteAccountText}>{deleting ? 'Deleting...' : 'Delete Account'}</Text>
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.resetOnboardingBtn} onPress={handleResetOnboarding}>
           <Text style={styles.resetOnboardingText}>Reset Onboarding (dev)</Text>
         </TouchableOpacity>
 
         <Image source={require('@/assets/logo.png')} style={styles.footerLogo} />
-        <Text style={styles.footer}>SlipGang — The Doghouse{'\n'}Built in Phoenix, AZ</Text>
+        <Text style={styles.footer}>SlipGang: The Doghouse{'\n'}Built in Phoenix, AZ</Text>
         <View style={{ height: 100 }} />
       </ScrollView>
     </SafeAreaView>
@@ -118,6 +152,8 @@ const styles = StyleSheet.create({
   settingValue: { fontSize: 14, color: '#8B95A5' },
   signOutBtn: { marginTop: 24, paddingVertical: 14, borderRadius: 12, borderWidth: 1, borderColor: '#FF4D6A', alignItems: 'center' },
   signOutText: { fontSize: 15, fontWeight: '600', color: '#FF4D6A' },
+  deleteAccountBtn: { marginTop: 20, paddingVertical: 10, alignItems: 'center' },
+  deleteAccountText: { fontSize: 13, fontWeight: '600', color: '#FF4D6A' },
   resetOnboardingBtn: { marginTop: 12, paddingVertical: 10, alignItems: 'center' },
   resetOnboardingText: { fontSize: 12, color: '#505866', fontWeight: '500' },
   footerLogo: { width: 110, height: 110, resizeMode: 'contain', alignSelf: 'center', marginTop: 24, opacity: 0.4 },

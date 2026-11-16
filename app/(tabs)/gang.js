@@ -110,7 +110,7 @@ export default function Gang() {
   const handleShare = () => {
     if (!activeGang) return;
     Share.share({
-      message: `Join my gang "${activeGang.name}" on SlipGang 🐕 Use code ${activeGang.invite_code} — download: https://slipgang.com`,
+      message: `Join my gang "${activeGang.name}" on SlipGang 🐕 Use code ${activeGang.invite_code}. Download: https://slipgang.com`,
     });
   };
 

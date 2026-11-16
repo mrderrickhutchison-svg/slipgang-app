@@ -9,7 +9,7 @@ export default function Welcome() {
       <Text style={styles.title}>SlipGang</Text>
       <Text style={styles.subtitle}>THE DOGHOUSE</Text>
       <Text style={styles.tagline}>Every bet. Every book.{'\n'}One Doghouse.</Text>
-      <Text style={styles.description}>Track all your bets across FanDuel, DraftKings, BetMGM, and more — live scores, parlay legs, smart alerts — all in one place.</Text>
+      <Text style={styles.description}>Track all your bets across FanDuel, DraftKings, BetMGM, and more, with live scores, parlay legs, and smart alerts, all in one place.</Text>
       <TouchableOpacity style={styles.ctaButton} onPress={() => router.push('/(auth)/phone')} activeOpacity={0.8}>
         <Text style={styles.ctaText}>Let the dogs out →</Text>
       </TouchableOpacity>

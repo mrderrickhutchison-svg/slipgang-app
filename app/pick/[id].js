@@ -110,7 +110,7 @@ export default function PickDetail() {
   const dropperName = nameMap[pick.dropper_id] || 'Gang member';
 
   const tailLabel = myAction === 'tail'
-    ? (pick.share_url ? '✓ Tailing — Open FanDuel again' : '✓ Tailing')
+    ? (pick.share_url ? '✓ Tailing: Open FanDuel again' : '✓ Tailing')
     : (pick.share_url ? 'Tail this bet →' : 'Tail this bet');
   const fadeLabel = myAction === 'fade' ? '✓ Faded' : 'Fade';
 

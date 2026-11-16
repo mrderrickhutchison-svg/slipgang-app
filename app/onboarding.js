@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback } from 'react';
-import { View, Text, TouchableOpacity, FlatList, Image, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, Image, ScrollView, ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useFonts, Anton_400Regular } from '@expo-google-fonts/anton';
 import { Zap, Users, BrainCircuit } from 'lucide-react-native';
 import { COLORS, SPACING, RADIUS } from '@/lib/theme';
 import { useOnboarding } from '@/lib/onboardingContext';
@@ -26,7 +27,17 @@ const FEATURES = [
   { key: 'smarter', Icon: BrainCircuit, label: 'SMARTER PICKS' },
 ];
 
+const HERO_IMAGE_ASPECT_RATIO = 1080 / 826;
+
 function HeroSlide({ width }) {
+  // Percentage width + aspectRatio alone doesn't reliably resolve a height
+  // inside a flexGrow ScrollView content container (RN Web in particular
+  // collapses it to 0), so compute concrete pixel dimensions instead.
+  // Sized down from the original 0.65 to make room for the larger logo and
+  // display headline above it.
+  const heroImageWidth = width * 0.5;
+  const heroImageHeight = heroImageWidth / HERO_IMAGE_ASPECT_RATIO;
+
   return (
     <View style={[styles.heroSlide, { width }]}>
       <ScrollView contentContainerStyle={styles.heroScrollContent} showsVerticalScrollIndicator={false}>
@@ -37,11 +48,15 @@ function HeroSlide({ width }) {
             <Text style={styles.heroHeadlineGold}>ALL IN ONE PLACE.</Text>
           </View>
           <Text style={styles.heroSubtext}>
-            Every pick from every sportsbook — no more digging through group texts.
+            Every pick from every sportsbook, no more digging through group texts.
           </Text>
         </View>
 
-        <Image source={require('@/assets/onboarding-dog.png')} style={styles.heroImage} resizeMode="contain" />
+        <Image
+          source={require('@/assets/onboarding-dog.png')}
+          style={[styles.heroImage, { width: heroImageWidth, height: heroImageHeight }]}
+          resizeMode="contain"
+        />
 
         <View style={styles.featureRow}>
           {FEATURES.map(({ key, Icon, label }) => (
@@ -65,6 +80,7 @@ export default function Onboarding() {
   const [index, setIndex] = useState(0);
   const [finishing, setFinishing] = useState(false);
   const listRef = useRef(null);
+  const [fontsLoaded] = useFonts({ Anton_400Regular });
 
   const finish = useCallback(async () => {
     if (finishing) return;
@@ -86,6 +102,14 @@ export default function Onboarding() {
   };
 
   const isLast = index === SLIDES.length - 1;
+
+  if (!fontsLoaded) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={COLORS.brand} />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -135,6 +159,7 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
+  loadingContainer: { flex: 1, backgroundColor: COLORS.bg, justifyContent: 'center', alignItems: 'center' },
   skipBtn: { position: 'absolute', top: SPACING.lg, right: SPACING.xl, zIndex: 10, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.md },
   skipText: { color: COLORS.textMid, fontSize: 15, fontWeight: '600' },
   slide: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACING.xxxl },
@@ -152,12 +177,12 @@ const styles = StyleSheet.create({
   heroSlide: { flex: 1 },
   heroScrollContent: { flexGrow: 1, justifyContent: 'center', paddingVertical: SPACING.lg },
   heroTopSection: { paddingHorizontal: SPACING.xxl, alignItems: 'center' },
-  heroLogo: { width: 64, height: 64, resizeMode: 'contain', marginBottom: SPACING.lg },
+  heroLogo: { width: 110, height: 110, resizeMode: 'contain', marginBottom: SPACING.md },
   heroHeadlineBlock: { alignItems: 'center', marginBottom: SPACING.md },
-  heroHeadlineWhite: { fontSize: 26, fontWeight: '800', color: COLORS.text, textAlign: 'center', letterSpacing: 0.5, lineHeight: 32 },
-  heroHeadlineGold: { fontSize: 26, fontWeight: '800', color: COLORS.brand, textAlign: 'center', letterSpacing: 0.5, lineHeight: 32 },
+  heroHeadlineWhite: { fontFamily: 'Anton_400Regular', fontSize: 30, color: COLORS.text, textAlign: 'center', letterSpacing: 1, lineHeight: 36 },
+  heroHeadlineGold: { fontFamily: 'Anton_400Regular', fontSize: 30, color: COLORS.brand, textAlign: 'center', letterSpacing: 1, lineHeight: 36 },
   heroSubtext: { fontSize: 14, color: COLORS.textMid, textAlign: 'center', lineHeight: 20 },
-  heroImage: { width: '100%', aspectRatio: 1080 / 826, marginTop: SPACING.lg },
+  heroImage: { alignSelf: 'center', marginTop: SPACING.lg },
   featureRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: SPACING.xxl, marginTop: SPACING.lg },
   featureItem: { flex: 1, alignItems: 'center', paddingHorizontal: SPACING.xs },
   featureIconCircle: { width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: COLORS.brand, alignItems: 'center', justifyContent: 'center', marginBottom: SPACING.sm },

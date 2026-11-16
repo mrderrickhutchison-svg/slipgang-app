@@ -106,7 +106,7 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>🐾 Tailed all {picks.length} picks!</Text>
-            <Text style={styles.modalSubtitle}>Open each bet below to place it — come back here for the next one.</Text>
+            <Text style={styles.modalSubtitle}>Open each bet below to place it, then come back here for the next one.</Text>
             {linkQueue?.map((item, i) => (
               <TouchableOpacity
                 key={item.id}
