@@ -22,9 +22,9 @@ const SLIDES = [
 ];
 
 const FEATURES = [
-  { key: 'multisport', Icon: Zap, label: 'MULTI-SPORT BETTING' },
-  { key: 'groupchat', Icon: Users, label: 'GROUP CHAT INTEGRATION' },
-  { key: 'smarter', Icon: BrainCircuit, label: 'SMARTER PICKS' },
+  { key: 'multisport', Icon: Zap, label: 'Multi-sport betting' },
+  { key: 'groupchat', Icon: Users, label: 'Group chat integration' },
+  { key: 'smarter', Icon: BrainCircuit, label: 'Smarter picks' },
 ];
 
 const HERO_IMAGE_ASPECT_RATIO = 1080 / 826;
