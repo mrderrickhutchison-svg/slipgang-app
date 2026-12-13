@@ -14,7 +14,10 @@ export default function MyBets() {
   const [summary, setSummary] = useState({ total: 0, winning: 0, losing: 0, pending: 0, totalRisk: 0 });
   const [groupMode, setGroupMode] = useState('Game');
   const [settledBets, setSettledBets] = useState([]);
-  const [settledStats, setSettledStats] = useState({ wins: 0, losses: 0, netPL: 0, wagered: 0, winRate: 0 });
+  const [settledStats, setSettledStats] = useState({
+    wins: 0, losses: 0, wagered: 0, winRate: 0,
+    netPLThisMonth: 0, netPLLastMonth: 0, hasLastMonthData: false,
+  });
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -52,10 +55,34 @@ export default function MyBets() {
       const wins = settledData.filter(b => b.status === 'won').length;
       const losses = settledData.filter(b => b.status === 'lost').length;
       const wagered = settledData.reduce((s, b) => s + Number(b.stake || 0), 0);
-      const returned = settledData.filter(b => b.status === 'won').reduce((s, b) => s + Number(b.potential_payout || 0), 0);
-      const netPL = returned - wagered;
       const winRate = (wins + losses) > 0 ? Math.round((wins / (wins + losses)) * 100) : 0;
-      setSettledStats({ wins, losses, netPL, wagered, winRate });
+
+      // Net P&L needs a comparison baseline to mean anything on its own, so
+      // the headline figure is scoped to the current calendar month with a
+      // "vs last month" delta underneath, instead of one undated lifetime
+      // total. Derived from the same last-50-settled-bets window already
+      // fetched above (same scoping the other three stats already use) —
+      // no extra query needed.
+      const netPLOf = (list) => {
+        const w = list.reduce((s, b) => s + Number(b.stake || 0), 0);
+        const r = list.filter(b => b.status === 'won').reduce((s, b) => s + Number(b.potential_payout || 0), 0);
+        return r - w;
+      };
+      const now = new Date();
+      const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const thisMonthBets = settledData.filter(b => b.settled_at && new Date(b.settled_at) >= startOfThisMonth);
+      const lastMonthBets = settledData.filter(b => b.settled_at && new Date(b.settled_at) >= startOfLastMonth && new Date(b.settled_at) < startOfThisMonth);
+
+      setSettledStats({
+        wins,
+        losses,
+        wagered,
+        winRate,
+        netPLThisMonth: netPLOf(thisMonthBets),
+        netPLLastMonth: netPLOf(lastMonthBets),
+        hasLastMonthData: lastMonthBets.length > 0,
+      });
     }
 
     setLoading(false);
@@ -137,8 +164,16 @@ export default function MyBets() {
           <>
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
-                <Text style={[styles.statValue, { color: settledStats.netPL >= 0 ? '#00D26A' : '#FF4D6A' }]}>{settledStats.netPL >= 0 ? '+' : ''}${Math.abs(settledStats.netPL).toLocaleString()}</Text>
+                <Text style={[styles.statValue, { color: settledStats.netPLThisMonth >= 0 ? '#00D26A' : '#FF4D6A' }]}>
+                  {settledStats.netPLThisMonth >= 0 ? '+' : '-'}${Math.abs(settledStats.netPLThisMonth).toLocaleString()}
+                </Text>
                 <Text style={styles.statLabel}>Net P&L</Text>
+                {settledStats.hasLastMonthData && (
+                  <Text style={styles.statChange}>
+                    {settledStats.netPLThisMonth - settledStats.netPLLastMonth >= 0 ? '+' : '-'}
+                    ${Math.abs(settledStats.netPLThisMonth - settledStats.netPLLastMonth).toLocaleString()} vs last month
+                  </Text>
+                )}
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.statValue}>{settledStats.wins}W-{settledStats.losses}L</Text>
@@ -220,6 +255,7 @@ const styles = StyleSheet.create({
   statBox: { alignItems: 'center', flex: 1 },
   statValue: { fontSize: 24, fontWeight: '800', color: '#FFFFFF' },
   statLabel: { fontSize: 11, color: '#8B95A5', marginTop: 2 },
+  statChange: { fontSize: 10, color: '#505866', marginTop: 4 },
   riskRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
   riskLabel: { fontSize: 13, color: '#8B95A5' },
   riskValue: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
