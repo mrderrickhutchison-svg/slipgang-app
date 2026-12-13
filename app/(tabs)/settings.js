@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, Image, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Image, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
@@ -83,9 +83,9 @@ export default function Settings() {
         <Text style={styles.sectionTitle}>Account</Text>
         <View style={styles.section}>
           <SettingRow label="Email" value={email} />
-          <SettingRow label="Privacy Policy" arrow />
-          <SettingRow label="Terms of Service" arrow />
-          <SettingRow label="Responsible Gambling" arrow last />
+          <SettingRow label="Privacy Policy" arrow onPress={() => Linking.openURL('https://slipgang.com/privacy.html')} />
+          <SettingRow label="Terms of Service" arrow onPress={() => Linking.openURL('https://slipgang.com/terms.html')} />
+          <SettingRow label="Responsible Gambling" arrow last onPress={() => Linking.openURL('https://www.ncpgambling.org/help-treatment/')} />
         </View>
 
         <Text style={styles.sectionTitle}>Support</Text>
@@ -119,9 +119,9 @@ export default function Settings() {
   );
 }
 
-function SettingRow({ label, value, arrow, last }) {
+function SettingRow({ label, value, arrow, last, onPress }) {
   return (
-    <TouchableOpacity style={[styles.settingRow, !last && styles.settingRowBorder]}>
+    <TouchableOpacity style={[styles.settingRow, !last && styles.settingRowBorder]} onPress={onPress}>
       <Text style={styles.settingLabel}>{label}</Text>
       <Text style={styles.settingValue}>{value || ''}{arrow ? ' →' : ''}</Text>
     </TouchableOpacity>

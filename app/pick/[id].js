@@ -60,14 +60,8 @@ export default function PickDetail() {
     if (!userId || !pick) return;
     setActing(true);
     try {
-      // 1. Record the tail and wait for it to land.
       await recordTailAction(pick.id, userId, 'tail');
-      // 2. Refresh so the board/count/button reflect the confirmed tail immediately.
       await fetchDetail();
-      // 3. Only then send them to the sportsbook to actually place it.
-      if (pick.share_url) {
-        await Linking.openURL(pick.share_url);
-      }
     } catch (e) {
       Alert.alert('Error', e.message || 'Could not record tail.');
     }
@@ -84,6 +78,19 @@ export default function PickDetail() {
       Alert.alert('Error', e.message || 'Could not record fade.');
     }
     setActing(false);
+  };
+
+  const handleOpenSportsbook = () => {
+    if (!pick?.share_url) return;
+    const sbName = SPORTSBOOK_NAMES[pick.sportsbook] || 'sportsbook';
+    Alert.alert(
+      `Opening ${sbName}`,
+      "SlipGang is a tracking tool and doesn't accept wagers. You'll place any bet yourself on the sportsbook. Continue?",
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Continue', onPress: () => Linking.openURL(pick.share_url) },
+      ]
+    );
   };
 
   if (loading) {
@@ -109,10 +116,9 @@ export default function PickDetail() {
   const statusColor = PICK_STATUS_COLORS[pick.status] || COLORS.pending;
   const dropperName = nameMap[pick.dropper_id] || 'Gang member';
 
-  const tailLabel = myAction === 'tail'
-    ? (pick.share_url ? '✓ Tailing: Open FanDuel again' : '✓ Tailing')
-    : (pick.share_url ? 'Tail this bet →' : 'Tail this bet');
+  const tailLabel = myAction === 'tail' ? '✓ Tailing' : 'Tail';
   const fadeLabel = myAction === 'fade' ? '✓ Faded' : 'Fade';
+  const sbName = SPORTSBOOK_NAMES[pick.sportsbook] || 'sportsbook';
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -142,21 +148,34 @@ export default function PickDetail() {
           {pick.odds ? <Text style={styles.odds}>{pick.odds}</Text> : null}
         </View>
 
-        <TouchableOpacity
-          style={[styles.tailCta, myAction === 'tail' && styles.tailCtaActive, acting && { opacity: 0.6 }]}
-          onPress={handleTail}
-          disabled={acting}
-        >
-          <Text style={styles.tailCtaText}>{tailLabel}</Text>
-        </TouchableOpacity>
+        <View style={styles.actionRow}>
+          <TouchableOpacity
+            style={[styles.tailCta, myAction === 'tail' && styles.tailCtaActive, acting && { opacity: 0.6 }]}
+            onPress={handleTail}
+            disabled={acting}
+          >
+            <Text style={styles.tailCtaText}>{tailLabel}</Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.fadeCta, myAction === 'fade' && styles.fadeCtaActive, acting && { opacity: 0.6 }]}
-          onPress={handleFade}
-          disabled={acting}
-        >
-          <Text style={[styles.fadeCtaText, myAction === 'fade' && styles.fadeCtaTextActive]}>{fadeLabel}</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.fadeCta, myAction === 'fade' && styles.fadeCtaActive, acting && { opacity: 0.6 }]}
+            onPress={handleFade}
+            disabled={acting}
+          >
+            <Text style={[styles.fadeCtaText, myAction === 'fade' && styles.fadeCtaTextActive]}>{fadeLabel}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {pick.share_url ? (
+          <>
+            <TouchableOpacity style={styles.openSportsbookBtn} onPress={handleOpenSportsbook}>
+              <Text style={styles.openSportsbookText}>View on {sbName}</Text>
+            </TouchableOpacity>
+            <Text style={styles.disclaimer}>
+              {"SlipGang doesn't accept bets. You place any wager yourself on the sportsbook."}
+            </Text>
+          </>
+        ) : null}
 
         <View style={styles.board}>
           <Text style={styles.boardHeading}>Tailing ({tailers.length})</Text>
@@ -206,13 +225,17 @@ const styles = StyleSheet.create({
   sbBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.sm },
   sbText: { fontSize: 12, fontWeight: '700' },
   odds: { fontSize: 15, fontWeight: '700', color: COLORS.textMid },
-  tailCta: { backgroundColor: COLORS.winning, paddingVertical: 16, borderRadius: RADIUS.md, alignItems: 'center', marginBottom: SPACING.md },
+  actionRow: { flexDirection: 'row', gap: SPACING.md, marginBottom: SPACING.lg },
+  tailCta: { flex: 1, backgroundColor: COLORS.winning, paddingVertical: 16, borderRadius: RADIUS.md, alignItems: 'center' },
   tailCtaActive: { opacity: 0.85 },
   tailCtaText: { fontSize: 17, fontWeight: '700', color: COLORS.bg },
-  fadeCta: { borderWidth: 1.5, borderColor: COLORS.losing, paddingVertical: 16, borderRadius: RADIUS.md, alignItems: 'center', marginBottom: SPACING.xl },
+  fadeCta: { flex: 1, borderWidth: 1.5, borderColor: COLORS.losing, paddingVertical: 16, borderRadius: RADIUS.md, alignItems: 'center' },
   fadeCtaActive: { backgroundColor: COLORS.losing },
   fadeCtaText: { fontSize: 17, fontWeight: '700', color: COLORS.losing },
   fadeCtaTextActive: { color: COLORS.bg },
+  openSportsbookBtn: { borderWidth: 1.5, borderColor: COLORS.brand, paddingVertical: 14, borderRadius: RADIUS.md, alignItems: 'center', marginBottom: SPACING.sm },
+  openSportsbookText: { fontSize: 15, fontWeight: '700', color: COLORS.brand },
+  disclaimer: { fontSize: 12, color: COLORS.textMid, textAlign: 'center', marginBottom: SPACING.xl, paddingHorizontal: SPACING.md },
   board: { backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.border, padding: SPACING.lg },
   boardHeading: { fontSize: 13, fontWeight: '700', color: COLORS.textMid, marginBottom: SPACING.sm },
   boardEmpty: { fontSize: 13, color: COLORS.textDim },
