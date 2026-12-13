@@ -18,22 +18,22 @@ export default function EmailAuth() {
     setLoading(true);
     try {
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { error } = await supabase.auth.signUp({ email, password });
         setLoading(false);
         if (error) Alert.alert('Signup Error', error.message);
         else Alert.alert('Check your email', 'Tap the confirmation link, then come back and log in.');
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         setLoading(false);
+        // No success alert needed: the root layout listens for the auth
+        // state change this triggers and redirects to the app automatically.
         if (error) {
           Alert.alert('Login Error', error.message);
-        } else {
-          Alert.alert('Success', 'Logged in! Session: ' + (data.session ? 'yes' : 'no'));
         }
       }
     } catch (e) {
       setLoading(false);
-      Alert.alert('Catch Error', e.message);
+      Alert.alert('Error', e.message);
     }
   };
 
