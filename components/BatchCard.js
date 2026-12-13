@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, Modal, Linking, Alert, StyleSheet } from 'react-native';
+import { PawPrint } from 'lucide-react-native';
 import { COLORS, SPACING, RADIUS } from '@/lib/theme';
 import { timeAgo } from '@/lib/time';
 import PickCard from './PickCard';
@@ -33,7 +34,7 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
 
     const withLinks = picks.filter(p => p.share_url);
     if (withLinks.length === 0) {
-      Alert.alert('🐾 Tailed all!', `Recorded your tail on all ${picks.length} picks.`);
+      Alert.alert('Tailed all', `Recorded your tail on all ${picks.length} picks.`);
       return;
     }
 
@@ -105,7 +106,10 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
       <Modal visible={!!linkQueue} transparent animationType="fade" onRequestClose={() => setLinkQueue(null)}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>🐾 Tailed all {picks.length} picks!</Text>
+            <View style={styles.modalTitleRow}>
+              <PawPrint size={18} color={COLORS.brand} />
+              <Text style={styles.modalTitle}>Tailed all {picks.length} picks</Text>
+            </View>
             <Text style={styles.modalSubtitle}>Open each bet below to place it, then come back here for the next one.</Text>
             {linkQueue?.map((item, i) => (
               <TouchableOpacity
@@ -157,7 +161,8 @@ const styles = StyleSheet.create({
   innerList: { marginTop: SPACING.lg, paddingTop: SPACING.lg, borderTopWidth: 1, borderTopColor: COLORS.border, gap: SPACING.md },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: SPACING.xl },
   modalCard: { backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.border, padding: SPACING.lg },
-  modalTitle: { fontSize: 17, fontWeight: '800', color: COLORS.text, marginBottom: SPACING.xs },
+  modalTitleRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginBottom: SPACING.xs },
+  modalTitle: { fontSize: 17, fontWeight: '800', color: COLORS.text },
   modalSubtitle: { fontSize: 13, color: COLORS.textMid, marginBottom: SPACING.lg },
   modalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.border, gap: SPACING.sm },
   modalRowText: { flex: 1, fontSize: 14, fontWeight: '600', color: COLORS.text },

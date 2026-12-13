@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   upgradeDesc: { fontSize: 14, color: '#8B95A5', lineHeight: 20, marginBottom: 16 },
   upgradeBtn: { backgroundColor: '#F5A623', paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   upgradeBtnText: { fontSize: 15, fontWeight: '700', color: '#07090D' },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#8B95A5', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8, marginTop: 16 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#8B95A5', marginBottom: 8, marginTop: 16 },
   section: { backgroundColor: '#0F1218', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' },
   settingRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14 },
   settingRowBorder: { borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },

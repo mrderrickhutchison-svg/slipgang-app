@@ -78,7 +78,7 @@ describe('Add Bet screen', () => {
   describe('Manual mode', () => {
     async function goToManual() {
       await render(<AddBet />);
-      await fireEvent.press(screen.getByText('✏️ Manual'));
+      await fireEvent.press(screen.getByText('Manual'));
     }
 
     test('computes payout preview for positive odds', async () => {
@@ -102,7 +102,7 @@ describe('Add Bet screen', () => {
 
     test('blocks submission and alerts when odds/stake are missing', async () => {
       await goToManual();
-      await fireEvent.press(screen.getByText('🐾 Track this bet'));
+      await fireEvent.press(screen.getByText('Track this bet'));
       expect(Alert.alert).toHaveBeenCalledWith('Fill in odds and stake');
       expect(betsInsertMock).not.toHaveBeenCalled();
     });
@@ -111,7 +111,7 @@ describe('Add Bet screen', () => {
       await goToManual();
       await fireEvent.changeText(screen.getByPlaceholderText('+150 or -110'), '150');
       await fireEvent.changeText(screen.getByPlaceholderText('50'), '100');
-      await fireEvent.press(screen.getByText('🐾 Track this bet'));
+      await fireEvent.press(screen.getByText('Track this bet'));
 
       await waitFor(() => {
         expect(betsInsertMock).toHaveBeenCalledWith(
@@ -129,7 +129,7 @@ describe('Add Bet screen', () => {
         );
       });
       await waitFor(() => {
-        expect(Alert.alert).toHaveBeenCalledWith('🐾 Bet tracked!', 'Your bet is in The Doghouse.');
+        expect(Alert.alert).toHaveBeenCalledWith('Bet tracked', 'Your bet is in The Doghouse.');
       });
     });
   });
@@ -140,7 +140,7 @@ describe('Add Bet screen', () => {
     async function parseSlip() {
       await render(<AddBet />);
       await fireEvent.changeText(screen.getByPlaceholderText('Paste your copied bet slip text here...'), SLIP);
-      await fireEvent.press(screen.getByText('🔍 Parse Bet'));
+      await fireEvent.press(screen.getByText('Parse Bet'));
     }
 
     test('parses a valid slip and shows an editable preview with legs', async () => {
@@ -158,7 +158,7 @@ describe('Add Bet screen', () => {
         screen.getByPlaceholderText('Paste your copied bet slip text here...'),
         'Must be 21+ to participate'
       );
-      await fireEvent.press(screen.getByText('🔍 Parse Bet'));
+      await fireEvent.press(screen.getByText('Parse Bet'));
       expect(screen.getByText("Couldn't find any bet legs in that text. Try pasting more of the slip.")).toBeOnTheScreen();
     });
 
@@ -171,7 +171,7 @@ describe('Add Bet screen', () => {
 
     test('submits bet and bet_legs with the correct shape', async () => {
       await parseSlip();
-      await fireEvent.press(screen.getByText('🐾 Track this bet'));
+      await fireEvent.press(screen.getByText('Track this bet'));
 
       await waitFor(() => {
         expect(betsInsertMock).toHaveBeenCalledWith(
@@ -205,10 +205,10 @@ describe('Add Bet screen', () => {
         screen.getByPlaceholderText('Paste your copied bet slip text here...'),
         'FanDuel\nChiefs -3.5'
       );
-      await fireEvent.press(screen.getByText('🔍 Parse Bet'));
+      await fireEvent.press(screen.getByText('Parse Bet'));
       expect(screen.getByText(/Double-check the details/)).toBeOnTheScreen();
 
-      await fireEvent.press(screen.getByText('🐾 Track this bet'));
+      await fireEvent.press(screen.getByText('Track this bet'));
       await waitFor(() => {
         expect(betsInsertMock).toHaveBeenCalledWith(
           expect.objectContaining({ confirmation_status: 'pending_confirmation' })
@@ -220,7 +220,7 @@ describe('Add Bet screen', () => {
   describe('Screenshot mode', () => {
     async function goToScreenshotWithImage() {
       await render(<AddBet />);
-      await fireEvent.press(screen.getByText('📸 Screenshot'));
+      await fireEvent.press(screen.getByText('Screenshot'));
 
       ImagePicker.requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'granted' });
       ImagePicker.launchImageLibraryAsync.mockResolvedValue({
@@ -237,7 +237,7 @@ describe('Add Bet screen', () => {
 
     test('does not show the preview when permission is denied', async () => {
       await render(<AddBet />);
-      await fireEvent.press(screen.getByText('📸 Screenshot'));
+      await fireEvent.press(screen.getByText('Screenshot'));
       ImagePicker.requestMediaLibraryPermissionsAsync.mockResolvedValue({ status: 'denied' });
 
       await fireEvent.press(screen.getByText('Photo Library'));
@@ -249,7 +249,7 @@ describe('Add Bet screen', () => {
       await goToScreenshotWithImage();
       FileSystem.readAsStringAsync.mockResolvedValue('ZmFrZS1iYXNlNjQ=');
 
-      await fireEvent.press(screen.getByText('🐾 Upload & Track'));
+      await fireEvent.press(screen.getByText('Upload & Track'));
 
       await waitFor(() => {
         expect(storageUploadMock).toHaveBeenCalledWith(
@@ -264,7 +264,7 @@ describe('Add Bet screen', () => {
       expect(betsInsertMock).not.toHaveBeenCalled();
 
       expect(Alert.alert).toHaveBeenCalledWith(
-        'Screenshot saved!',
+        'Screenshot saved',
         expect.stringContaining("Automatic reading isn't available yet")
       );
     });
@@ -274,7 +274,7 @@ describe('Add Bet screen', () => {
       FileSystem.readAsStringAsync.mockResolvedValue('ZmFrZS1iYXNlNjQ=');
       storageUploadMock.mockResolvedValueOnce({ error: { message: 'Network error' } });
 
-      await fireEvent.press(screen.getByText('🐾 Upload & Track'));
+      await fireEvent.press(screen.getByText('Upload & Track'));
 
       await waitFor(() => {
         expect(Alert.alert).toHaveBeenCalledWith('Upload failed', 'Network error');

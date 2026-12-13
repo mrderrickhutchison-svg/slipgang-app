@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { PawPrint } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { COLORS, SPACING, RADIUS } from '@/lib/theme';
 import { fetchMyGangs } from '@/lib/gangs';
@@ -230,7 +231,8 @@ export default function DropPick() {
               onPress={handleSubmitSingle}
               disabled={loading || loadingGangs}
             >
-              <Text style={styles.submitText}>{loading ? 'Dropping...' : '🐾 Drop this pick'}</Text>
+              {!loading && <PawPrint size={16} color={COLORS.bg} />}
+              <Text style={styles.submitText}>{loading ? 'Dropping...' : 'Drop this pick'}</Text>
             </TouchableOpacity>
           ) : (
             <>
@@ -242,8 +244,9 @@ export default function DropPick() {
                 onPress={handleSubmitBatch}
                 disabled={loading || loadingGangs || batchPicks.length === 0}
               >
+                {!loading && <PawPrint size={16} color={COLORS.bg} />}
                 <Text style={styles.submitText}>
-                  {loading ? 'Dropping...' : `🐾 Drop ${batchPicks.length} pick${batchPicks.length === 1 ? '' : 's'}`}
+                  {loading ? 'Dropping...' : `Drop ${batchPicks.length} pick${batchPicks.length === 1 ? '' : 's'}`}
                 </Text>
               </TouchableOpacity>
             </>
@@ -263,7 +266,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 17, fontWeight: '800', color: COLORS.text },
   scrollContent: { padding: SPACING.xl },
   label: { fontSize: 13, fontWeight: '700', color: COLORS.textMid, marginBottom: SPACING.sm, marginTop: SPACING.lg },
-  sectionLabel: { fontSize: 13, fontWeight: '700', color: COLORS.brand, marginTop: SPACING.xl, marginBottom: -SPACING.sm, textTransform: 'uppercase', letterSpacing: 0.5 },
+  sectionLabel: { fontSize: 13, fontWeight: '700', color: COLORS.brand, marginTop: SPACING.xl, marginBottom: -SPACING.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   modeChip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.full, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border },
   chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full, backgroundColor: COLORS.bgCard, borderWidth: 1, borderColor: COLORS.border },
@@ -271,7 +274,7 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: '600', color: COLORS.textMid },
   chipTextActive: { color: COLORS.bg },
   input: { backgroundColor: COLORS.bgCard, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.border, paddingHorizontal: 16, paddingVertical: 14, color: COLORS.text, fontSize: 15 },
-  submitBtn: { backgroundColor: COLORS.brand, paddingVertical: 16, borderRadius: RADIUS.md, alignItems: 'center', marginTop: SPACING.xl },
+  submitBtn: { flexDirection: 'row', justifyContent: 'center', gap: SPACING.sm, backgroundColor: COLORS.brand, paddingVertical: 16, borderRadius: RADIUS.md, alignItems: 'center', marginTop: SPACING.xl },
   submitText: { fontSize: 17, fontWeight: '700', color: COLORS.bg },
   addPickBtn: { borderWidth: 1.5, borderColor: COLORS.brand, paddingVertical: 14, borderRadius: RADIUS.md, alignItems: 'center', marginTop: SPACING.xl },
   addPickText: { fontSize: 15, fontWeight: '700', color: COLORS.brand },

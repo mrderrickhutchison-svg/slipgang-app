@@ -83,7 +83,7 @@ export default function Gang() {
       setCreateName('');
       setShowForms(false);
       await fetchAll(gang.id);
-      Alert.alert('🐾 Gang created!', `Share code ${gang.invite_code} with your crew.`);
+      Alert.alert('Gang created', `Share code ${gang.invite_code} with your crew.`);
     } catch (e) {
       Alert.alert('Error', e.message);
     }
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   shareBtnText: { fontSize: 14, fontWeight: '700', color: COLORS.bg },
   leaveBtn: { flex: 1, borderWidth: 1, borderColor: COLORS.losing, paddingVertical: 12, borderRadius: RADIUS.md, alignItems: 'center' },
   leaveBtnText: { fontSize: 14, fontWeight: '700', color: COLORS.losing },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textMid, letterSpacing: 1, textTransform: 'uppercase', marginBottom: SPACING.md },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textMid, marginBottom: SPACING.md },
   leaderboard: { backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.border, overflow: 'hidden' },
   leaderRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, gap: SPACING.sm },
   leaderRowBorder: { borderBottomWidth: 1, borderBottomColor: COLORS.border },

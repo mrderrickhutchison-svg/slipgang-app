@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { decode } from 'base64-arraybuffer';
+import { ClipboardList, PencilLine, Camera, Image as ImageIcon, Search, AlertTriangle, PawPrint } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { COLORS, SPACING, RADIUS, SPORTSBOOK_NAMES } from '@/lib/theme';
 import { parseBetText } from '@/lib/betParser';
@@ -100,7 +101,7 @@ export default function AddBet() {
     if (error) {
       Alert.alert('Error', error.message);
     } else {
-      Alert.alert('🐾 Bet tracked!', 'Your bet is in The Doghouse.');
+      Alert.alert('Bet tracked', 'Your bet is in The Doghouse.');
       // Reset form
       setOdds('');
       setStake('');
@@ -136,7 +137,7 @@ export default function AddBet() {
     }
 
     setLoading(false);
-    Alert.alert('Screenshot saved!', "Automatic reading isn't available yet. Please use the Paste tab to add this bet's details.");
+    Alert.alert('Screenshot saved', "Automatic reading isn't available yet. Please use the Paste tab to add this bet's details.");
     setScreenshot(null);
   };
 
@@ -221,7 +222,7 @@ export default function AddBet() {
     if (legsError) {
       Alert.alert('Error', legsError.message);
     } else {
-      Alert.alert('🐾 Bet tracked!', 'Your bet is in The Doghouse.');
+      Alert.alert('Bet tracked', 'Your bet is in The Doghouse.');
       setPasteText('');
       setParsed(null);
       setEditedBet(null);
@@ -243,19 +244,22 @@ export default function AddBet() {
               style={[styles.modeBtn, mode === 'paste' && styles.modeBtnActive]}
               onPress={() => setMode('paste')}
             >
-              <Text style={[styles.modeText, mode === 'paste' && styles.modeTextActive]}>📋 Paste</Text>
+              <ClipboardList size={16} color={mode === 'paste' ? COLORS.brand : COLORS.textMid} />
+              <Text style={[styles.modeText, mode === 'paste' && styles.modeTextActive]}>Paste</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.modeBtn, mode === 'manual' && styles.modeBtnActive]}
               onPress={() => setMode('manual')}
             >
-              <Text style={[styles.modeText, mode === 'manual' && styles.modeTextActive]}>✏️ Manual</Text>
+              <PencilLine size={16} color={mode === 'manual' ? COLORS.brand : COLORS.textMid} />
+              <Text style={[styles.modeText, mode === 'manual' && styles.modeTextActive]}>Manual</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.modeBtn, mode === 'screenshot' && styles.modeBtnActive]}
               onPress={() => setMode('screenshot')}
             >
-              <Text style={[styles.modeText, mode === 'screenshot' && styles.modeTextActive]}>📸 Screenshot</Text>
+              <Camera size={16} color={mode === 'screenshot' ? COLORS.brand : COLORS.textMid} />
+              <Text style={[styles.modeText, mode === 'screenshot' && styles.modeTextActive]}>Screenshot</Text>
             </TouchableOpacity>
           </View>
 
@@ -344,7 +348,8 @@ export default function AddBet() {
                 onPress={submitManual}
                 disabled={loading}
               >
-                <Text style={styles.submitText}>{loading ? 'Saving...' : '🐾 Track this bet'}</Text>
+                {!loading && <PawPrint size={16} color={COLORS.bg} />}
+                <Text style={styles.submitText}>{loading ? 'Saving...' : 'Track this bet'}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -364,11 +369,11 @@ export default function AddBet() {
               ) : (
                 <View style={styles.uploadRow}>
                   <TouchableOpacity style={styles.uploadBtn} onPress={pickImage}>
-                    <Text style={styles.uploadEmoji}>🖼️</Text>
+                    <ImageIcon size={28} color={COLORS.textMid} />
                     <Text style={styles.uploadText}>Photo Library</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.uploadBtn} onPress={takePhoto}>
-                    <Text style={styles.uploadEmoji}>📷</Text>
+                    <Camera size={28} color={COLORS.textMid} />
                     <Text style={styles.uploadText}>Take Photo</Text>
                   </TouchableOpacity>
                 </View>
@@ -383,7 +388,8 @@ export default function AddBet() {
                 onPress={submitScreenshot}
                 disabled={loading}
               >
-                <Text style={styles.submitText}>{loading ? 'Uploading...' : '🐾 Upload & Track'}</Text>
+                {!loading && <PawPrint size={16} color={COLORS.bg} />}
+                <Text style={styles.submitText}>{loading ? 'Uploading...' : 'Upload & Track'}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -410,7 +416,8 @@ export default function AddBet() {
                 onPress={handleParseBet}
                 disabled={!pasteText.trim()}
               >
-                <Text style={styles.parseBtnText}>🔍 Parse Bet</Text>
+                <Search size={16} color={COLORS.brand} />
+                <Text style={styles.parseBtnText}>Parse Bet</Text>
               </TouchableOpacity>
 
               {parsed && (
@@ -421,7 +428,8 @@ export default function AddBet() {
                     <>
                       {needsReviewNow && (
                         <View style={styles.reviewNote}>
-                          <Text style={styles.reviewNoteText}>⚠️ Double-check the details below before saving.</Text>
+                          <AlertTriangle size={16} color={COLORS.brand} />
+                          <Text style={styles.reviewNoteText}>Double-check the details below before saving.</Text>
                         </View>
                       )}
 
@@ -509,7 +517,8 @@ export default function AddBet() {
                         onPress={submitPaste}
                         disabled={loading || editedBet.legs.length === 0}
                       >
-                        <Text style={styles.submitText}>{loading ? 'Saving...' : '🐾 Track this bet'}</Text>
+                        {!loading && <PawPrint size={16} color={COLORS.bg} />}
+                        <Text style={styles.submitText}>{loading ? 'Saving...' : 'Track this bet'}</Text>
                       </TouchableOpacity>
                     </>
                   )}
@@ -539,6 +548,9 @@ const styles = StyleSheet.create({
   modeRow: { flexDirection: 'row', gap: SPACING.sm, marginBottom: SPACING.xl },
   modeBtn: {
     flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: SPACING.xs,
     paddingVertical: 14,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.bgCard,
@@ -587,6 +599,9 @@ const styles = StyleSheet.create({
   payoutLabel: { fontSize: 14, color: COLORS.textMid },
   payoutValue: { fontSize: 22, fontWeight: '800', color: COLORS.winning },
   submitBtn: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: SPACING.sm,
     backgroundColor: COLORS.brand,
     paddingVertical: 16,
     borderRadius: RADIUS.md,
@@ -604,8 +619,8 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     paddingVertical: 40,
     alignItems: 'center',
+    gap: SPACING.sm,
   },
-  uploadEmoji: { fontSize: 32, marginBottom: SPACING.sm },
   uploadText: { fontSize: 14, color: COLORS.textMid },
   previewWrap: { borderRadius: RADIUS.lg, overflow: 'hidden' },
   preview: { width: '100%', height: 300, resizeMode: 'contain', backgroundColor: COLORS.bgCard },
@@ -623,6 +638,9 @@ const styles = StyleSheet.create({
     minHeight: 160,
   },
   parseBtn: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: SPACING.sm,
     backgroundColor: COLORS.bgCard,
     borderWidth: 1.5,
     borderColor: COLORS.brand,
@@ -642,6 +660,9 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
   },
   reviewNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
     backgroundColor: 'rgba(245,166,35,0.12)',
     borderWidth: 1,
     borderColor: COLORS.brand,
@@ -649,7 +670,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.lg,
   },
-  reviewNoteText: { color: COLORS.brand, fontSize: 13, fontWeight: '600' },
+  reviewNoteText: { flex: 1, color: COLORS.brand, fontSize: 13, fontWeight: '600' },
   previewEmpty: { color: COLORS.textMid, fontSize: 14, textAlign: 'center', paddingVertical: SPACING.lg },
   previewRow: {
     flexDirection: 'row',
