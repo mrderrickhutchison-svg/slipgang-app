@@ -118,6 +118,8 @@ export default function MyBets() {
             key={v}
             style={[styles.viewToggleBtn, view === v && styles.viewToggleBtnActive]}
             onPress={() => setView(v)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: view === v }}
           >
             <Text style={[styles.viewToggleText, view === v && styles.viewToggleTextActive]}>{v}</Text>
           </TouchableOpacity>
@@ -142,7 +144,13 @@ export default function MyBets() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll}>
               <View style={styles.tabRow}>
                 {GROUP_MODES.map(mode => (
-                  <TouchableOpacity key={mode} style={[styles.tab, groupMode === mode && styles.tabActive]} onPress={() => setGroupMode(mode)}>
+                  <TouchableOpacity
+                    key={mode}
+                    style={[styles.tab, groupMode === mode && styles.tabActive]}
+                    onPress={() => setGroupMode(mode)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: groupMode === mode }}
+                  >
                     <Text style={[styles.tabText, groupMode === mode && styles.tabTextActive]}>{mode}</Text>
                   </TouchableOpacity>
                 ))}

@@ -105,7 +105,7 @@ export default function PickDetail() {
     return (
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back"><Text style={styles.backText}>← Back</Text></TouchableOpacity>
         </View>
         <View style={styles.empty}><Text style={styles.emptyText}>Pick not found.</Text></View>
       </SafeAreaView>
@@ -123,7 +123,7 @@ export default function PickDetail() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}><Text style={styles.backText}>← Back</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back"><Text style={styles.backText}>← Back</Text></TouchableOpacity>
       </View>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.dropperRow}>
@@ -153,6 +153,8 @@ export default function PickDetail() {
             style={[styles.tailCta, myAction === 'tail' && styles.tailCtaActive, acting && { opacity: 0.6 }]}
             onPress={handleTail}
             disabled={acting}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: acting, selected: myAction === 'tail' }}
           >
             <Text style={styles.tailCtaText}>{tailLabel}</Text>
           </TouchableOpacity>
@@ -161,6 +163,8 @@ export default function PickDetail() {
             style={[styles.fadeCta, myAction === 'fade' && styles.fadeCtaActive, acting && { opacity: 0.6 }]}
             onPress={handleFade}
             disabled={acting}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: acting, selected: myAction === 'fade' }}
           >
             <Text style={[styles.fadeCtaText, myAction === 'fade' && styles.fadeCtaTextActive]}>{fadeLabel}</Text>
           </TouchableOpacity>
@@ -168,7 +172,7 @@ export default function PickDetail() {
 
         {pick.share_url ? (
           <>
-            <TouchableOpacity style={styles.openSportsbookBtn} onPress={handleOpenSportsbook}>
+            <TouchableOpacity style={styles.openSportsbookBtn} onPress={handleOpenSportsbook} accessibilityRole="link">
               <Text style={styles.openSportsbookText}>View on {sbName}</Text>
             </TouchableOpacity>
             <Text style={styles.disclaimer}>

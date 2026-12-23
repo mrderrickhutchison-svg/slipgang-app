@@ -243,6 +243,8 @@ export default function AddBet() {
             <TouchableOpacity
               style={[styles.modeBtn, mode === 'paste' && styles.modeBtnActive]}
               onPress={() => setMode('paste')}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: mode === 'paste' }}
             >
               <ClipboardList size={16} color={mode === 'paste' ? COLORS.brand : COLORS.textMid} />
               <Text style={[styles.modeText, mode === 'paste' && styles.modeTextActive]}>Paste</Text>
@@ -250,6 +252,8 @@ export default function AddBet() {
             <TouchableOpacity
               style={[styles.modeBtn, mode === 'manual' && styles.modeBtnActive]}
               onPress={() => setMode('manual')}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: mode === 'manual' }}
             >
               <PencilLine size={16} color={mode === 'manual' ? COLORS.brand : COLORS.textMid} />
               <Text style={[styles.modeText, mode === 'manual' && styles.modeTextActive]}>Manual</Text>
@@ -257,6 +261,8 @@ export default function AddBet() {
             <TouchableOpacity
               style={[styles.modeBtn, mode === 'screenshot' && styles.modeBtnActive]}
               onPress={() => setMode('screenshot')}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: mode === 'screenshot' }}
             >
               <Camera size={16} color={mode === 'screenshot' ? COLORS.brand : COLORS.textMid} />
               <Text style={[styles.modeText, mode === 'screenshot' && styles.modeTextActive]}>Screenshot</Text>
@@ -272,6 +278,8 @@ export default function AddBet() {
                   key={sb}
                   style={[styles.chip, sportsbook === sb && styles.chipActive]}
                   onPress={() => setSportsbook(sb)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: sportsbook === sb }}
                 >
                   <Text style={[styles.chipText, sportsbook === sb && styles.chipTextActive]}>
                     {SPORTSBOOK_NAMES[sb] || sb}
@@ -291,6 +299,8 @@ export default function AddBet() {
                     key={bt}
                     style={[styles.chip, betType === bt && styles.chipActive]}
                     onPress={() => setBetType(bt)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: betType === bt }}
                   >
                     <Text style={[styles.chipText, betType === bt && styles.chipTextActive]}>
                       {bt === 'sgp' ? 'SGP' : bt.charAt(0).toUpperCase() + bt.slice(1)}
@@ -347,6 +357,8 @@ export default function AddBet() {
                 style={[styles.submitBtn, loading && { opacity: 0.6 }]}
                 onPress={submitManual}
                 disabled={loading}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: loading }}
               >
                 {!loading && <PawPrint size={16} color={COLORS.bg} />}
                 <Text style={styles.submitText}>{loading ? 'Saving...' : 'Track this bet'}</Text>
@@ -362,17 +374,17 @@ export default function AddBet() {
               {screenshot ? (
                 <View style={styles.previewWrap}>
                   <Image source={{ uri: screenshot.uri }} style={styles.preview} />
-                  <TouchableOpacity style={styles.removeBtn} onPress={() => setScreenshot(null)}>
+                  <TouchableOpacity style={styles.removeBtn} onPress={() => setScreenshot(null)} accessibilityRole="button" accessibilityLabel="Remove screenshot">
                     <Text style={styles.removeText}>✕ Remove</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
                 <View style={styles.uploadRow}>
-                  <TouchableOpacity style={styles.uploadBtn} onPress={pickImage}>
+                  <TouchableOpacity style={styles.uploadBtn} onPress={pickImage} accessibilityRole="button">
                     <ImageIcon size={28} color={COLORS.textMid} />
                     <Text style={styles.uploadText}>Photo Library</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.uploadBtn} onPress={takePhoto}>
+                  <TouchableOpacity style={styles.uploadBtn} onPress={takePhoto} accessibilityRole="button">
                     <Camera size={28} color={COLORS.textMid} />
                     <Text style={styles.uploadText}>Take Photo</Text>
                   </TouchableOpacity>
@@ -387,6 +399,8 @@ export default function AddBet() {
                 style={[styles.submitBtn, loading && { opacity: 0.6 }]}
                 onPress={submitScreenshot}
                 disabled={loading}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: loading }}
               >
                 {!loading && <PawPrint size={16} color={COLORS.bg} />}
                 <Text style={styles.submitText}>{loading ? 'Uploading...' : 'Upload & Track'}</Text>
@@ -415,6 +429,8 @@ export default function AddBet() {
                 style={[styles.parseBtn, !pasteText.trim() && { opacity: 0.5 }]}
                 onPress={handleParseBet}
                 disabled={!pasteText.trim()}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !pasteText.trim() }}
               >
                 <Search size={16} color={COLORS.brand} />
                 <Text style={styles.parseBtnText}>Parse Bet</Text>
@@ -445,6 +461,8 @@ export default function AddBet() {
                             key={bt}
                             style={[styles.chip, editedBet.bet_type === bt && styles.chipActive]}
                             onPress={() => setEditedBet(prev => ({ ...prev, bet_type: bt }))}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: editedBet.bet_type === bt }}
                           >
                             <Text style={[styles.chipText, editedBet.bet_type === bt && styles.chipTextActive]}>
                               {bt === 'sgp' ? 'SGP' : bt.charAt(0).toUpperCase() + bt.slice(1)}
@@ -499,10 +517,10 @@ export default function AddBet() {
                               placeholderTextColor={COLORS.textDim}
                               multiline
                             />
-                            <TouchableOpacity style={styles.legTypeBadge} onPress={() => cycleLegType(i)}>
+                            <TouchableOpacity style={styles.legTypeBadge} onPress={() => cycleLegType(i)} accessibilityRole="button" accessibilityLabel={`Change bet type for leg ${i + 1}, currently ${LEG_TYPE_LABELS[leg.type] || leg.type}`}>
                               <Text style={styles.legTypeBadgeText}>{LEG_TYPE_LABELS[leg.type] || leg.type}</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity style={styles.legRemoveBtn} onPress={() => removeLeg(i)}>
+                            <TouchableOpacity style={styles.legRemoveBtn} onPress={() => removeLeg(i)} accessibilityRole="button" accessibilityLabel={`Remove leg ${i + 1}`}>
                               <Text style={styles.legRemoveText}>✕</Text>
                             </TouchableOpacity>
                           </View>
@@ -516,6 +534,8 @@ export default function AddBet() {
                         style={[styles.submitBtn, (loading || editedBet.legs.length === 0) && { opacity: 0.6 }]}
                         onPress={submitPaste}
                         disabled={loading || editedBet.legs.length === 0}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: loading || editedBet.legs.length === 0 }}
                       >
                         {!loading && <PawPrint size={16} color={COLORS.bg} />}
                         <Text style={styles.submitText}>{loading ? 'Saving...' : 'Track this bet'}</Text>

@@ -67,7 +67,7 @@ export default function Settings() {
           </View>
         </View>
 
-        <TouchableOpacity style={styles.upgradeCard}>
+        <TouchableOpacity style={styles.upgradeCard} accessibilityRole="button" accessibilityState={{ disabled: true }}>
           <Text style={styles.upgradeTitle}>Upgrade to Pro</Text>
           <Text style={styles.upgradeDesc}>Auto-sync from all sportsbooks, unlimited bets, smart alerts, and full analytics.</Text>
           <View style={styles.upgradeBtn}><Text style={styles.upgradeBtnText}>Coming Soon ($9.99/mo)</Text></View>
@@ -95,7 +95,7 @@ export default function Settings() {
           <SettingRow label="App Version" value="1.0.0" last />
         </View>
 
-        <TouchableOpacity style={styles.signOutBtn} onPress={signOut}>
+        <TouchableOpacity style={styles.signOutBtn} onPress={signOut} accessibilityRole="button">
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
 
@@ -103,11 +103,13 @@ export default function Settings() {
           style={[styles.deleteAccountBtn, deleting && { opacity: 0.6 }]}
           onPress={handleDeleteAccount}
           disabled={deleting}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: deleting }}
         >
           <Text style={styles.deleteAccountText}>{deleting ? 'Deleting...' : 'Delete Account'}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.resetOnboardingBtn} onPress={handleResetOnboarding}>
+        <TouchableOpacity style={styles.resetOnboardingBtn} onPress={handleResetOnboarding} accessibilityRole="button">
           <Text style={styles.resetOnboardingText}>Reset Onboarding (dev)</Text>
         </TouchableOpacity>
 
@@ -121,7 +123,12 @@ export default function Settings() {
 
 function SettingRow({ label, value, arrow, last, onPress }) {
   return (
-    <TouchableOpacity style={[styles.settingRow, !last && styles.settingRowBorder]} onPress={onPress}>
+    <TouchableOpacity
+      style={[styles.settingRow, !last && styles.settingRowBorder]}
+      onPress={onPress}
+      accessibilityRole={onPress ? (arrow ? 'link' : 'button') : 'text'}
+      accessibilityLabel={onPress ? `${label}${value ? ', ' + value : ''}` : undefined}
+    >
       <Text style={styles.settingLabel}>{label}</Text>
       <Text style={styles.settingValue}>{value || ''}{arrow ? ' →' : ''}</Text>
     </TouchableOpacity>

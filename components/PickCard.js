@@ -13,7 +13,7 @@ export default function PickCard({ pick, dropperName, currentUserId, onPress, on
   const edgeColor = myAction === 'tail' ? COLORS.winning : myAction === 'fade' ? COLORS.losing : 'transparent';
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8}>
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`View pick: ${pick.title}`}>
       <View style={[styles.edge, { backgroundColor: edgeColor }]} />
       <View style={styles.body}>
         <View style={styles.topRow}>
@@ -44,12 +44,18 @@ export default function PickCard({ pick, dropperName, currentUserId, onPress, on
           <TouchableOpacity
             style={[styles.actionBtn, styles.tailBtn, myAction === 'tail' && styles.tailBtnActive]}
             onPress={onTail}
+            accessibilityRole="button"
+            accessibilityLabel={`Tail, ${tailCount}`}
+            accessibilityState={{ selected: myAction === 'tail' }}
           >
             <Text style={[styles.tailText, myAction === 'tail' && styles.actionTextActive]}>Tail · {tailCount}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionBtn, styles.fadeBtn, myAction === 'fade' && styles.fadeBtnActive]}
             onPress={onFade}
+            accessibilityRole="button"
+            accessibilityLabel={`Fade, ${fadeCount}`}
+            accessibilityState={{ selected: myAction === 'fade' }}
           >
             <Text style={[styles.fadeText, myAction === 'fade' && styles.actionTextActive]}>Fade · {fadeCount}</Text>
           </TouchableOpacity>

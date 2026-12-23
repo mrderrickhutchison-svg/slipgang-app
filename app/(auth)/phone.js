@@ -39,7 +39,7 @@ export default function EmailAuth() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+      <TouchableOpacity style={styles.backBtn} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
         <Text style={styles.backText}>← Back</Text>
       </TouchableOpacity>
       <View style={styles.content}>
@@ -48,10 +48,10 @@ export default function EmailAuth() {
         <Text style={styles.subtitle}>{mode === 'login' ? 'Log in to The Doghouse' : 'Create your account'}</Text>
         <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="Email address" placeholderTextColor="#505866" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
         <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Password (6+ characters)" placeholderTextColor="#505866" secureTextEntry />
-        <TouchableOpacity style={[styles.ctaButton, loading && {opacity:0.6}]} onPress={handleAuth} disabled={loading}>
+        <TouchableOpacity style={[styles.ctaButton, loading && {opacity:0.6}]} onPress={handleAuth} disabled={loading} accessibilityRole="button" accessibilityState={{ disabled: loading }}>
           <Text style={styles.ctaText}>{loading ? 'Loading...' : mode === 'login' ? 'Log in →' : 'Create account →'}</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => setMode(mode === 'login' ? 'signup' : 'login')} style={{marginTop:20}}>
+        <TouchableOpacity onPress={() => setMode(mode === 'login' ? 'signup' : 'login')} style={{marginTop:20}} accessibilityRole="button" accessibilityLabel={mode === 'login' ? 'Switch to sign up' : 'Switch to log in'}>
           <Text style={styles.switchText}>{mode === 'login' ? "Don't have an account? " : 'Already have an account? '}<Text style={{color:'#F5A623',fontWeight:'600'}}>{mode === 'login' ? 'Sign up' : 'Log in'}</Text></Text>
         </TouchableOpacity>
       </View>

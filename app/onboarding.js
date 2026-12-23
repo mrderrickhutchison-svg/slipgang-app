@@ -113,7 +113,7 @@ export default function Onboarding() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <TouchableOpacity style={styles.skipBtn} onPress={finish} disabled={finishing}>
+      <TouchableOpacity style={styles.skipBtn} onPress={finish} disabled={finishing} accessibilityRole="button" accessibilityState={{ disabled: finishing }}>
         <Text style={styles.skipText}>Skip</Text>
       </TouchableOpacity>
 
@@ -149,6 +149,8 @@ export default function Onboarding() {
           style={[styles.nextBtn, finishing && { opacity: 0.6 }]}
           onPress={handleNext}
           disabled={finishing}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: finishing }}
         >
           <Text style={styles.nextText}>{isLast ? 'Get Started →' : 'Next →'}</Text>
         </TouchableOpacity>

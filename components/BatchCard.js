@@ -56,7 +56,14 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
     <View style={styles.card}>
       <View style={[styles.edge, { backgroundColor: allTailed ? COLORS.winning : 'transparent' }]} />
       <View style={styles.body}>
-        <TouchableOpacity style={styles.header} onPress={() => setExpanded(!expanded)} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.header}
+          onPress={() => setExpanded(!expanded)}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} batch`}
+          accessibilityState={{ expanded }}
+        >
           <View style={styles.dropperRow}>
             <Image source={require('@/assets/logo.png')} style={styles.avatar} />
             <View>
@@ -69,7 +76,13 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
           </View>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => setExpanded(!expanded)} activeOpacity={0.8}>
+        <TouchableOpacity
+          onPress={() => setExpanded(!expanded)}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} batch`}
+          accessibilityState={{ expanded }}
+        >
           <Text style={styles.title} numberOfLines={2}>{batch.title}</Text>
           <Text style={styles.summary}>{picks.length} pick{picks.length === 1 ? '' : 's'}</Text>
         </TouchableOpacity>
@@ -78,11 +91,17 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
           style={[styles.tailAllBtn, allTailed && styles.tailAllBtnActive, tailingAll && { opacity: 0.6 }]}
           onPress={handleTailAll}
           disabled={tailingAll}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: tailingAll, selected: allTailed }}
         >
           <Text style={styles.tailAllText}>{allTailed ? '✓ Tailed all' : `Tail all ${picks.length}`}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => setExpanded(!expanded)}>
+        <TouchableOpacity
+          onPress={() => setExpanded(!expanded)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+        >
           <Text style={styles.expandHint}>{expanded ? '▾ Hide picks' : `▸ Tap to see ${picks.length} picks`}</Text>
         </TouchableOpacity>
 
@@ -117,6 +136,9 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
                 style={styles.modalRow}
                 onPress={() => openQueueItem(item)}
                 disabled={item.opened}
+                accessibilityRole="link"
+                accessibilityLabel={`${item.opened ? 'Opened' : 'Open'} ${item.title}`}
+                accessibilityState={{ disabled: item.opened }}
               >
                 <Text style={styles.modalRowText} numberOfLines={1}>
                   {item.opened ? '✓' : `${i + 1}.`} {item.title}
@@ -124,7 +146,7 @@ export default function BatchCard({ batch, dropperName, currentUserId, onPressPi
                 {!item.opened && <Text style={styles.modalRowCta}>Open →</Text>}
               </TouchableOpacity>
             ))}
-            <TouchableOpacity style={styles.modalDoneBtn} onPress={() => setLinkQueue(null)}>
+            <TouchableOpacity style={styles.modalDoneBtn} onPress={() => setLinkQueue(null)} accessibilityRole="button">
               <Text style={styles.modalDoneText}>Done</Text>
             </TouchableOpacity>
           </View>

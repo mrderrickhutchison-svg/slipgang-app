@@ -111,7 +111,7 @@ export default function DropPick() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}><Text style={styles.backText}>← Cancel</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Cancel"><Text style={styles.backText}>← Cancel</Text></TouchableOpacity>
         <Text style={styles.headerTitle}>{mode === 'batch' ? 'Drop a Batch' : 'Drop a Pick'}</Text>
         <View style={{ width: 60 }} />
       </View>
@@ -124,6 +124,8 @@ export default function DropPick() {
                 key={m.key}
                 style={[styles.modeChip, mode === m.key && styles.chipActive]}
                 onPress={() => setMode(m.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: mode === m.key }}
               >
                 <Text style={[styles.chipText, mode === m.key && styles.chipTextActive]}>{m.label}</Text>
               </TouchableOpacity>
@@ -139,6 +141,8 @@ export default function DropPick() {
                     key={g.id}
                     style={[styles.chip, gangId === g.id && styles.chipActive]}
                     onPress={() => setGangId(g.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: gangId === g.id }}
                   >
                     <Text style={[styles.chipText, gangId === g.id && styles.chipTextActive]}>{g.name}</Text>
                   </TouchableOpacity>
@@ -169,7 +173,7 @@ export default function DropPick() {
                           {SPORTSBOOK_LABELS[p.sportsbook]}{p.odds ? ` · ${p.odds}` : ''}
                         </Text>
                       </View>
-                      <TouchableOpacity onPress={() => removeBatchPick(i)}>
+                      <TouchableOpacity onPress={() => removeBatchPick(i)} accessibilityRole="button" accessibilityLabel={`Remove ${p.title} from batch`}>
                         <Text style={styles.removeText}>✕</Text>
                       </TouchableOpacity>
                     </View>
@@ -188,6 +192,8 @@ export default function DropPick() {
                 key={sb}
                 style={[styles.chip, sportsbook === sb && styles.chipActive]}
                 onPress={() => setSportsbook(sb)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: sportsbook === sb }}
               >
                 <Text style={[styles.chipText, sportsbook === sb && styles.chipTextActive]}>{SPORTSBOOK_LABELS[sb]}</Text>
               </TouchableOpacity>
@@ -230,19 +236,23 @@ export default function DropPick() {
               style={[styles.submitBtn, (loading || loadingGangs) && { opacity: 0.6 }]}
               onPress={handleSubmitSingle}
               disabled={loading || loadingGangs}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: loading || loadingGangs }}
             >
               {!loading && <PawPrint size={16} color={COLORS.bg} />}
               <Text style={styles.submitText}>{loading ? 'Dropping...' : 'Drop this pick'}</Text>
             </TouchableOpacity>
           ) : (
             <>
-              <TouchableOpacity style={styles.addPickBtn} onPress={handleAddPickToBatch}>
+              <TouchableOpacity style={styles.addPickBtn} onPress={handleAddPickToBatch} accessibilityRole="button">
                 <Text style={styles.addPickText}>+ Add pick to batch</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.submitBtn, (loading || loadingGangs || batchPicks.length === 0) && { opacity: 0.6 }]}
                 onPress={handleSubmitBatch}
                 disabled={loading || loadingGangs || batchPicks.length === 0}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: loading || loadingGangs || batchPicks.length === 0 }}
               >
                 {!loading && <PawPrint size={16} color={COLORS.bg} />}
                 <Text style={styles.submitText}>

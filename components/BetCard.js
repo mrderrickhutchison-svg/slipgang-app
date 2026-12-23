@@ -15,6 +15,8 @@ export default function BetCard({ bet }) {
       style={styles.card}
       onPress={() => isParlay && setExpanded(!expanded)}
       activeOpacity={isParlay ? 0.7 : 1}
+      accessibilityRole={isParlay ? 'button' : undefined}
+      accessibilityState={isParlay ? { expanded } : undefined}
     >
       {/* Status bar */}
       <View style={[styles.statusBar, { backgroundColor: statusColor }]} />

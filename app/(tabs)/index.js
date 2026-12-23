@@ -172,7 +172,7 @@ export default function Feed() {
           <Image source={require('@/assets/logo.png')} style={styles.emptyLogo} />
           <Text style={styles.emptyTitle}>Join a gang first</Text>
           <Text style={styles.emptyText}>The Gang Feed shows picks from your crew. Create or join a gang to get started.</Text>
-          <TouchableOpacity style={styles.emptyCta} onPress={() => router.push('/(tabs)/gang')}>
+          <TouchableOpacity style={styles.emptyCta} onPress={() => router.push('/(tabs)/gang')} accessibilityRole="button">
             <Text style={styles.emptyCtaText}>Go to Gang →</Text>
           </TouchableOpacity>
         </View>
@@ -198,7 +198,7 @@ export default function Feed() {
           </View>
         </View>
         {gangs.length > 0 && (
-          <TouchableOpacity style={styles.dropBtn} onPress={() => router.push('/pick/new')}>
+          <TouchableOpacity style={styles.dropBtn} onPress={() => router.push('/pick/new')} accessibilityRole="button">
             <Text style={styles.dropBtnText}>+ Drop a Pick</Text>
           </TouchableOpacity>
         )}

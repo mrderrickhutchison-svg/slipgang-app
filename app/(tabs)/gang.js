@@ -171,6 +171,8 @@ export default function Gang() {
                         key={g.id}
                         style={[styles.chip, activeGangId === g.id && styles.chipActive]}
                         onPress={() => fetchAll(g.id)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: activeGangId === g.id }}
                       >
                         <Text style={[styles.chipText, activeGangId === g.id && styles.chipTextActive]}>{g.name}</Text>
                       </TouchableOpacity>
@@ -186,17 +188,17 @@ export default function Gang() {
                     <Text style={styles.inviteLabel}>Invite Code</Text>
                     <View style={styles.inviteCodeRow}>
                       <Text style={styles.inviteCode}>{activeGang.invite_code}</Text>
-                      <TouchableOpacity style={styles.copyBtn} onPress={handleCopyCode}>
+                      <TouchableOpacity style={styles.copyBtn} onPress={handleCopyCode} accessibilityRole="button" accessibilityLabel="Copy invite code">
                         <Text style={styles.copyBtnText}>{copied ? 'Copied!' : 'Copy Code'}</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
                   <Text style={styles.memberCount}>{members.length} member{members.length === 1 ? '' : 's'}</Text>
                   <View style={styles.gangActions}>
-                    <TouchableOpacity style={styles.shareBtn} onPress={handleShare}>
+                    <TouchableOpacity style={styles.shareBtn} onPress={handleShare} accessibilityRole="button">
                       <Text style={styles.shareBtnText}>Share Invite</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.leaveBtn} onPress={handleLeave}>
+                    <TouchableOpacity style={styles.leaveBtn} onPress={handleLeave} accessibilityRole="button">
                       <Text style={styles.leaveBtnText}>Leave</Text>
                     </TouchableOpacity>
                   </View>
@@ -221,7 +223,7 @@ export default function Gang() {
             </>
           )}
 
-          <TouchableOpacity style={styles.toggleBtn} onPress={() => setShowForms(!showForms)}>
+          <TouchableOpacity style={styles.toggleBtn} onPress={() => setShowForms(!showForms)} accessibilityRole="button" accessibilityState={{ expanded: showForms }}>
             <Text style={styles.toggleBtnText}>{showForms ? '✕ Close' : gangs.length === 0 ? '+ Create or Join a Gang' : '+ Create or Join Another'}</Text>
           </TouchableOpacity>
 
@@ -243,7 +245,7 @@ export default function Gang() {
                   placeholder="Your display name"
                   placeholderTextColor={COLORS.textDim}
                 />
-                <TouchableOpacity style={[styles.submitBtn, submitting && { opacity: 0.6 }]} onPress={handleCreate} disabled={submitting}>
+                <TouchableOpacity style={[styles.submitBtn, submitting && { opacity: 0.6 }]} onPress={handleCreate} disabled={submitting} accessibilityRole="button" accessibilityState={{ disabled: submitting }}>
                   <Text style={styles.submitText}>Create Gang</Text>
                 </TouchableOpacity>
               </View>
@@ -265,7 +267,7 @@ export default function Gang() {
                   placeholder="Your display name"
                   placeholderTextColor={COLORS.textDim}
                 />
-                <TouchableOpacity style={[styles.submitBtn, submitting && { opacity: 0.6 }]} onPress={handleJoin} disabled={submitting}>
+                <TouchableOpacity style={[styles.submitBtn, submitting && { opacity: 0.6 }]} onPress={handleJoin} disabled={submitting} accessibilityRole="button" accessibilityState={{ disabled: submitting }}>
                   <Text style={styles.submitText}>Join Gang</Text>
                 </TouchableOpacity>
               </View>
