@@ -89,12 +89,25 @@ export default function MyBets() {
   }, []);
 
   useEffect(() => {
+    let channel;
+    let cancelled = false;
     fetchBets();
-    const channel = supabase
-      .channel('bets-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'bets' }, fetchBets)
-      .subscribe();
-    return () => supabase.removeChannel(channel);
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
+      channel = supabase
+        .channel('bets-changes')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'bets', filter: `user_id=eq.${user.id}` },
+          fetchBets
+        )
+        .subscribe();
+    })();
+    return () => {
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
+    };
   }, [fetchBets]);
 
   const onRefresh = async () => { setRefreshing(true); await fetchBets(); setRefreshing(false); };

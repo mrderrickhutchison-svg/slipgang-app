@@ -107,19 +107,33 @@ export default function Feed() {
 
   useEffect(() => {
     fetchFeed();
-    const picksChannel = supabase
-      .channel('feed-picks-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'picks' }, fetchFirstPage)
-      .subscribe();
+    // tails has no gang_id of its own (it only carries pick_id/user_id), so
+    // there's no column to scope this subscription to "tails on picks I can
+    // see" without a join, which postgres_changes filters don't support.
     const tailsChannel = supabase
       .channel('feed-tails-changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tails' }, fetchFirstPage)
       .subscribe();
-    return () => {
-      supabase.removeChannel(picksChannel);
-      supabase.removeChannel(tailsChannel);
-    };
+    return () => supabase.removeChannel(tailsChannel);
   }, [fetchFeed, fetchFirstPage]);
+
+  // Scoped to the gangs the user is actually in, so another gang's pick
+  // activity doesn't trigger a refetch here. Re-subscribes if membership
+  // changes (e.g. joining/leaving a gang) since the filter is set at
+  // subscribe time and can't be updated on an existing channel.
+  useEffect(() => {
+    if (gangs.length === 0) return;
+    const gangIds = gangs.map(g => g.id);
+    const picksChannel = supabase
+      .channel('feed-picks-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'picks', filter: `gang_id=in.(${gangIds.join(',')})` },
+        fetchFirstPage
+      )
+      .subscribe();
+    return () => supabase.removeChannel(picksChannel);
+  }, [gangs, fetchFirstPage]);
 
   const onRefresh = async () => { setRefreshing(true); await fetchFeed(); setRefreshing(false); };
 
