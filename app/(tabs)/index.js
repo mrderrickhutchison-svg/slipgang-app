@@ -49,7 +49,7 @@ export default function Feed() {
 
     const gangIds = memberships.map(g => g.id);
     const [{ data: pickRows, error }, names] = await Promise.all([
-      supabase.from('picks').select(PICKS_SELECT).order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
+      supabase.from('picks').select(PICKS_SELECT).order('created_at', { ascending: false }).order('id', { ascending: false }).range(0, PAGE_SIZE - 1),
       fetchGangMembersMap(gangIds),
     ]);
 
@@ -69,6 +69,7 @@ export default function Feed() {
       .from('picks')
       .select(PICKS_SELECT)
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .range(0, PAGE_SIZE - 1);
     if (error) return;
 
@@ -90,6 +91,7 @@ export default function Feed() {
       .from('picks')
       .select(PICKS_SELECT)
       .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
       .range(from, to);
 
     if (!error && pickRows) {
