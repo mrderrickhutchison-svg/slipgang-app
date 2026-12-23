@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { COLORS, SPACING, RADIUS, SPORTSBOOK_COLORS, SPORTSBOOK_NAMES, STATUS_COLORS } from '@/lib/theme';
 
-export default function BetCard({ bet }) {
+function BetCard({ bet }) {
   const [expanded, setExpanded] = useState(false);
   const legs = bet.bet_legs || [];
   const isParlay = legs.length > 1;
@@ -148,3 +148,5 @@ const styles = StyleSheet.create({
   legStatus: { fontSize: 16, fontWeight: '800' },
   expandHint: { fontSize: 12, color: COLORS.textDim, textAlign: 'center', marginTop: SPACING.sm },
 });
+
+export default memo(BetCard);

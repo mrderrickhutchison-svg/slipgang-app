@@ -77,7 +77,7 @@ export default function AddBet() {
     }
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoading(false); return; }
+    if (!user) { setLoading(false); Alert.alert('Session expired', 'Please log back in and try again.'); return; }
 
     const oddsNum = parseInt(odds);
     const stakeNum = parseFloat(stake);
@@ -118,7 +118,7 @@ export default function AddBet() {
 
     // Upload image to Supabase Storage
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoading(false); return; }
+    if (!user) { setLoading(false); Alert.alert('Session expired', 'Please log back in and try again.'); return; }
 
     const fileName = `${user.id}/${Date.now()}.jpg`;
     const base64 = await FileSystem.readAsStringAsync(screenshot.uri, {
@@ -181,7 +181,7 @@ export default function AddBet() {
     if (!editedBet || editedBet.legs.length === 0) return;
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoading(false); return; }
+    if (!user) { setLoading(false); Alert.alert('Session expired', 'Please log back in and try again.'); return; }
 
     const oddsNum = parseInt(editedBet.odds, 10);
     const oddsDecimal = !isNaN(oddsNum) ? (oddsNum > 0 ? (oddsNum / 100) + 1 : (100 / Math.abs(oddsNum)) + 1) : null;

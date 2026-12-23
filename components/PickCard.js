@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { COLORS, SPACING, RADIUS, SPORTSBOOK_COLORS, SPORTSBOOK_NAMES, PICK_STATUS_COLORS, PICK_STATUS_LABELS } from '@/lib/theme';
 import { timeAgo } from '@/lib/time';
 
-export default function PickCard({ pick, dropperName, currentUserId, onPress, onTail, onFade }) {
+function PickCard({ pick, dropperName, currentUserId, onPress, onTail, onFade }) {
   const tails = pick.tails || [];
   const tailCount = tails.filter(t => t.action === 'tail').length;
   const fadeCount = tails.filter(t => t.action === 'fade').length;
@@ -98,3 +99,5 @@ const styles = StyleSheet.create({
   fadeText: { fontSize: 13, fontWeight: '700', color: COLORS.losing },
   actionTextActive: { color: COLORS.bg },
 });
+
+export default memo(PickCard);

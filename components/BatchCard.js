@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, Modal, Linking, Alert, StyleSheet } from 'react-native';
 import { PawPrint } from 'lucide-react-native';
 import { COLORS, SPACING, RADIUS } from '@/lib/theme';
@@ -17,7 +17,7 @@ function batchStatusSummary(picks) {
   return { label: 'Pending', color: COLORS.pending };
 }
 
-export default function BatchCard({ batch, dropperName, currentUserId, onPressPick, onTailPick, onFadePick, onTailAll }) {
+function BatchCard({ batch, dropperName, currentUserId, onPressPick, onTailPick, onFadePick, onTailAll }) {
   const [expanded, setExpanded] = useState(false);
   const [linkQueue, setLinkQueue] = useState(null);
   const [tailingAll, setTailingAll] = useState(false);
@@ -192,3 +192,5 @@ const styles = StyleSheet.create({
   modalDoneBtn: { marginTop: SPACING.lg, backgroundColor: COLORS.brand, paddingVertical: 14, borderRadius: RADIUS.md, alignItems: 'center' },
   modalDoneText: { fontSize: 15, fontWeight: '700', color: COLORS.bg },
 });
+
+export default memo(BatchCard);

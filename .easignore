@@ -1,0 +1,19 @@
+# EAS Build uploads the project directory to build servers. Without this
+# file EAS falls back to .gitignore, which excludes signing files but not
+# local env overrides.
+#
+# .env itself is intentionally NOT excluded: it only holds EXPO_PUBLIC_*
+# values (public by definition - they're bundled into the client JS), and
+# EAS needs to read it at build time. Only *.local env files are excluded,
+# since those are where real per-developer secrets would go.
+node_modules/
+.git/
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.env*.local

@@ -31,7 +31,8 @@ export default function MyBets() {
         .select('*, bet_legs(*)')
         .eq('user_id', user.id)
         .in('status', ['pending', 'winning', 'losing'])
-        .order('created_at', { ascending: false }),
+        .order('created_at', { ascending: false })
+        .limit(200),
       supabase
         .from('bets')
         .select('*')
