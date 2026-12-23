@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, RefreshControl, Image, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, FlatList, TouchableOpacity, RefreshControl, Image, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '@/lib/supabase';
 import { COLORS, SPACING, RADIUS, SPORTSBOOK_COLORS, SPORTSBOOK_NAMES, STATUS_COLORS } from '@/lib/theme';
@@ -139,50 +139,83 @@ export default function MyBets() {
         ))}
       </View>
 
-      <ScrollView style={styles.scroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#F5A623" />}>
-        {view === 'Active' ? (
-          <>
-            <View style={styles.commandCenter}>
-              <View style={styles.statRow}>
-                <StatBox label="Active" value={summary.total} />
-                <StatBox label="Winning" value={summary.winning} color="#00D26A" />
-                <StatBox label="Losing" value={summary.losing} color="#FF4D6A" />
-                <StatBox label="Pending" value={summary.pending} color="#8B95A5" />
+      {view === 'Active' ? (
+        <FlatList
+          style={styles.scroll}
+          data={bets}
+          keyExtractor={(bet) => bet.id}
+          renderItem={({ item }) => <BetCard bet={item} />}
+          contentContainerStyle={bets.length > 0 ? styles.betList : styles.emptyFill}
+          ListHeaderComponent={
+            <>
+              <View style={styles.commandCenter}>
+                <View style={styles.statRow}>
+                  <StatBox label="Active" value={summary.total} />
+                  <StatBox label="Winning" value={summary.winning} color="#00D26A" />
+                  <StatBox label="Losing" value={summary.losing} color="#FF4D6A" />
+                  <StatBox label="Pending" value={summary.pending} color="#8B95A5" />
+                </View>
+                <View style={styles.riskRow}>
+                  <Text style={styles.riskLabel}>Total at Risk</Text>
+                  <Text style={styles.riskValue}>${summary.totalRisk.toLocaleString()}</Text>
+                </View>
               </View>
-              <View style={styles.riskRow}>
-                <Text style={styles.riskLabel}>Total at Risk</Text>
-                <Text style={styles.riskValue}>${summary.totalRisk.toLocaleString()}</Text>
-              </View>
-            </View>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll}>
-              <View style={styles.tabRow}>
-                {GROUP_MODES.map(mode => (
-                  <TouchableOpacity
-                    key={mode}
-                    style={[styles.tab, groupMode === mode && styles.tabActive]}
-                    onPress={() => setGroupMode(mode)}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: groupMode === mode }}
-                  >
-                    <Text style={[styles.tabText, groupMode === mode && styles.tabTextActive]}>{mode}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-            {loading ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll}>
+                <View style={styles.tabRow}>
+                  {GROUP_MODES.map(mode => (
+                    <TouchableOpacity
+                      key={mode}
+                      style={[styles.tab, groupMode === mode && styles.tabActive]}
+                      onPress={() => setGroupMode(mode)}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: groupMode === mode }}
+                    >
+                      <Text style={[styles.tabText, groupMode === mode && styles.tabTextActive]}>{mode}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
+            </>
+          }
+          ListEmptyComponent={
+            loading ? (
               <View style={styles.empty}><Text style={styles.emptyText}>Loading...</Text></View>
-            ) : bets.length === 0 ? (
+            ) : (
               <View style={styles.empty}>
                 <Image source={require('@/assets/logo.png')} style={styles.emptyLogo} />
                 <Text style={styles.emptyTitle}>The Doghouse is empty</Text>
                 <Text style={styles.emptyText}>Add your first bet to start tracking!</Text>
               </View>
-            ) : (
-              <View style={styles.betList}>{bets.map(bet => <BetCard key={bet.id} bet={bet} />)}</View>
-            )}
-          </>
-        ) : (
-          <>
+            )
+          }
+          ListFooterComponent={<View style={{ height: 100 }} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#F5A623" />}
+        />
+      ) : (
+        <FlatList
+          style={styles.scroll}
+          data={settledBets}
+          keyExtractor={(bet) => bet.id}
+          renderItem={({ item: bet }) => (
+            <View style={styles.historyCard}>
+              <View style={[styles.historyStatus, { backgroundColor: STATUS_COLORS[bet.status] }]} />
+              <View style={styles.historyBody}>
+                <View style={styles.historyTop}>
+                  <View style={[styles.sbBadge, { backgroundColor: (SPORTSBOOK_COLORS[bet.sportsbook] || '#8B95A5') + '20' }]}>
+                    <Text style={[styles.sbText, { color: SPORTSBOOK_COLORS[bet.sportsbook] || '#8B95A5' }]}>{SPORTSBOOK_NAMES[bet.sportsbook] || bet.sportsbook}</Text>
+                  </View>
+                  <Text style={[styles.historyResult, { color: STATUS_COLORS[bet.status] }]}>{bet.status === 'won' ? 'WON' : bet.status === 'lost' ? 'LOST' : 'PUSH'}</Text>
+                </View>
+                <Text style={styles.historyDesc} numberOfLines={1}>{bet.raw_source || bet.bet_type}</Text>
+                <View style={styles.historyBottom}>
+                  <Text style={styles.historyOdds}>{bet.odds}</Text>
+                  <Text style={styles.historyStake}>${Number(bet.stake).toFixed(2)} → {bet.status === 'won' ? '$' + Number(bet.potential_payout).toLocaleString() : '$0'}</Text>
+                </View>
+              </View>
+            </View>
+          )}
+          contentContainerStyle={settledBets.length > 0 ? styles.betList : styles.emptyFill}
+          ListHeaderComponent={
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
                 <Text style={[styles.statValue, { color: settledStats.netPLThisMonth >= 0 ? '#00D26A' : '#FF4D6A' }]}>
@@ -209,40 +242,22 @@ export default function MyBets() {
                 <Text style={styles.statLabel}>Wagered</Text>
               </View>
             </View>
-            {loading ? (
+          }
+          ListEmptyComponent={
+            loading ? (
               <View style={styles.empty}><Text style={styles.emptyText}>Loading...</Text></View>
-            ) : settledBets.length === 0 ? (
+            ) : (
               <View style={styles.empty}>
                 <Image source={require('@/assets/logo.png')} style={styles.emptyLogo} />
                 <Text style={styles.emptyTitle}>No settled bets yet</Text>
                 <Text style={styles.emptyText}>Your results will show up here once bets settle.</Text>
               </View>
-            ) : (
-              <View style={styles.betList}>
-                {settledBets.map(bet => (
-                  <View key={bet.id} style={styles.historyCard}>
-                    <View style={[styles.historyStatus, { backgroundColor: STATUS_COLORS[bet.status] }]} />
-                    <View style={styles.historyBody}>
-                      <View style={styles.historyTop}>
-                        <View style={[styles.sbBadge, { backgroundColor: (SPORTSBOOK_COLORS[bet.sportsbook] || '#8B95A5') + '20' }]}>
-                          <Text style={[styles.sbText, { color: SPORTSBOOK_COLORS[bet.sportsbook] || '#8B95A5' }]}>{SPORTSBOOK_NAMES[bet.sportsbook] || bet.sportsbook}</Text>
-                        </View>
-                        <Text style={[styles.historyResult, { color: STATUS_COLORS[bet.status] }]}>{bet.status === 'won' ? 'WON' : bet.status === 'lost' ? 'LOST' : 'PUSH'}</Text>
-                      </View>
-                      <Text style={styles.historyDesc} numberOfLines={1}>{bet.raw_source || bet.bet_type}</Text>
-                      <View style={styles.historyBottom}>
-                        <Text style={styles.historyOdds}>{bet.odds}</Text>
-                        <Text style={styles.historyStake}>${Number(bet.stake).toFixed(2)} → {bet.status === 'won' ? '$' + Number(bet.potential_payout).toLocaleString() : '$0'}</Text>
-                      </View>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            )}
-          </>
-        )}
-        <View style={{ height: 100 }} />
-      </ScrollView>
+            )
+          }
+          ListFooterComponent={<View style={{ height: 100 }} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#F5A623" />}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -286,6 +301,7 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: '#F5A623', borderColor: '#F5A623' },
   tabText: { fontSize: 13, fontWeight: '600', color: '#8B95A5' },
   tabTextActive: { color: '#07090D' },
+  emptyFill: { flexGrow: 1 },
   empty: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 20 },
   emptyLogo: { width: 80, height: 80, resizeMode: 'contain', marginBottom: 16, opacity: 0.6 },
   emptyTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF', marginBottom: 8 },
