@@ -47,7 +47,7 @@ function RootNavigation() {
     if (inAuth || inOnboarding) {
       router.replace('/(tabs)');
     }
-  }, [session, onboardingComplete, segments]);
+  }, [session, onboardingComplete, segments, router]);
 
   if (session === undefined || onboardingComplete === undefined) {
     return (

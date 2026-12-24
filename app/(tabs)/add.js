@@ -21,7 +21,6 @@ export default function AddBet() {
   const [odds, setOdds] = useState('');
   const [stake, setStake] = useState('');
   const [description, setDescription] = useState('');
-  const [numLegs, setNumLegs] = useState('');
   const [screenshot, setScreenshot] = useState(null);
   const [pasteText, setPasteText] = useState('');
   const [parsed, setParsed] = useState(null);
@@ -310,7 +309,7 @@ export default function AddBet() {
               </View>
 
               {/* Description */}
-              <Text style={styles.label}>What's the bet?</Text>
+              <Text style={styles.label}>What&apos;s the bet?</Text>
               <TextInput
                 style={styles.input}
                 value={description}
@@ -392,7 +391,7 @@ export default function AddBet() {
               )}
 
               <Text style={styles.helperNote}>
-                Screenshot reading is coming soon. For now, use Paste for instant tracking, since it's faster and more accurate.
+                Screenshot reading is coming soon. For now, use Paste for instant tracking, since it&apos;s faster and more accurate.
               </Text>
 
               <TouchableOpacity
@@ -439,7 +438,7 @@ export default function AddBet() {
               {parsed && (
                 <View style={styles.previewCard}>
                   {!parsed.ok || !editedBet ? (
-                    <Text style={styles.previewEmpty}>Couldn't find any bet legs in that text. Try pasting more of the slip.</Text>
+                    <Text style={styles.previewEmpty}>Couldn&apos;t find any bet legs in that text. Try pasting more of the slip.</Text>
                   ) : (
                     <>
                       {needsReviewNow && (

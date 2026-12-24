@@ -8,13 +8,12 @@ import { useOnboarding } from '@/lib/onboardingContext';
 export default function Settings() {
   const router = useRouter();
   const { resetOnboarding } = useOnboarding();
-  const [user, setUser] = useState(null);
   const [email, setEmail] = useState('');
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) { setUser(user); setEmail(user.email || ''); }
+      if (user) setEmail(user.email || '');
     });
   }, []);
 
