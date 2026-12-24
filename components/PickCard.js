@@ -1,7 +1,8 @@
 import { memo } from 'react';
-import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { COLORS, SPACING, RADIUS, SPORTSBOOK_COLORS, SPORTSBOOK_NAMES, PICK_STATUS_COLORS, PICK_STATUS_LABELS } from '@/lib/theme';
 import { timeAgo } from '@/lib/time';
+import { avatarColorFor, initialFor } from '@/lib/avatar';
 
 function PickCard({ pick, dropperName, currentUserId, onPress, onTail, onFade }) {
   const tails = pick.tails || [];
@@ -19,13 +20,15 @@ function PickCard({ pick, dropperName, currentUserId, onPress, onTail, onFade })
       <View style={styles.body}>
         <View style={styles.topRow}>
           <View style={styles.dropperRow}>
-            <Image source={require('@/assets/logo.png')} style={styles.avatar} />
+            <View style={[styles.avatar, { backgroundColor: avatarColorFor(pick.dropper_id) }]}>
+              <Text style={styles.avatarInitial}>{initialFor(dropperName)}</Text>
+            </View>
             <View>
               <Text style={styles.dropperName}>{dropperName || 'Gang member'}</Text>
               <Text style={styles.timestamp}>{timeAgo(pick.created_at)}</Text>
             </View>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: statusColor + '20', borderColor: statusColor }]}>
+          <View style={[styles.statusPill, { backgroundColor: statusColor + '20' }]}>
             <Text style={[styles.statusText, { color: statusColor }]}>{PICK_STATUS_LABELS[pick.status] || pick.status}</Text>
           </View>
         </View>
@@ -79,24 +82,25 @@ const styles = StyleSheet.create({
   body: { flex: 1, padding: SPACING.lg },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: SPACING.sm },
   dropperRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  avatar: { width: 32, height: 32, resizeMode: 'contain', borderRadius: RADIUS.full, backgroundColor: COLORS.bgInput },
-  dropperName: { fontSize: 14, fontWeight: '700', color: COLORS.text },
+  avatar: { width: 32, height: 32, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+  dropperName: { fontSize: 14, fontWeight: '500', color: COLORS.text },
   timestamp: { fontSize: 11, color: COLORS.textDim, marginTop: 1 },
-  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1 },
-  statusText: { fontSize: 11, fontWeight: '700' },
-  title: { fontSize: 16, fontWeight: '700', color: COLORS.text, marginBottom: SPACING.sm },
+  statusPill: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADIUS.full },
+  statusText: { fontSize: 11, fontWeight: '500' },
+  title: { fontSize: 16, fontWeight: '600', color: COLORS.text, marginBottom: SPACING.sm },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginBottom: SPACING.lg },
-  sbBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.sm },
-  sbText: { fontSize: 11, fontWeight: '700' },
-  odds: { fontSize: 13, fontWeight: '700', color: COLORS.textMid },
+  sbBadge: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADIUS.sm },
+  sbText: { fontSize: 11, fontWeight: '500' },
+  odds: { fontSize: 13, fontWeight: '500', color: COLORS.textMid },
   actionRow: { flexDirection: 'row', gap: SPACING.sm },
-  actionBtn: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.md, alignItems: 'center', borderWidth: 1.5 },
-  tailBtn: { borderColor: COLORS.winning, backgroundColor: COLORS.winningBg },
-  tailBtnActive: { backgroundColor: COLORS.winning },
-  fadeBtn: { borderColor: COLORS.losing, backgroundColor: COLORS.losingBg },
-  fadeBtnActive: { backgroundColor: COLORS.losing },
-  tailText: { fontSize: 13, fontWeight: '700', color: COLORS.winning },
-  fadeText: { fontSize: 13, fontWeight: '700', color: COLORS.losing },
+  actionBtn: { flex: 1, paddingVertical: SPACING.md, borderRadius: RADIUS.md, alignItems: 'center', borderWidth: 1 },
+  tailBtn: { borderColor: COLORS.winning + '40', backgroundColor: COLORS.winningBg },
+  tailBtnActive: { backgroundColor: COLORS.winning, borderColor: COLORS.winning },
+  fadeBtn: { borderColor: COLORS.losing + '40', backgroundColor: COLORS.losingBg },
+  fadeBtnActive: { backgroundColor: COLORS.losing, borderColor: COLORS.losing },
+  tailText: { fontSize: 13, fontWeight: '500', color: COLORS.winning },
+  fadeText: { fontSize: 13, fontWeight: '500', color: COLORS.losing },
   actionTextActive: { color: COLORS.bg },
 });
 

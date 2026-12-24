@@ -1,8 +1,9 @@
 import { memo, useState } from 'react';
-import { View, Text, TouchableOpacity, Image, Modal, Linking, Alert, StyleSheet } from 'react-native';
-import { PawPrint } from 'lucide-react-native';
+import { View, Text, TouchableOpacity, Modal, Linking, Alert, StyleSheet } from 'react-native';
+import { PawPrint, ChevronDown, ChevronUp, Check, ArrowRight } from 'lucide-react-native';
 import { COLORS, SPACING, RADIUS } from '@/lib/theme';
 import { timeAgo } from '@/lib/time';
+import { avatarColorFor, initialFor } from '@/lib/avatar';
 import PickCard from './PickCard';
 
 function batchStatusSummary(picks) {
@@ -65,13 +66,15 @@ function BatchCard({ batch, dropperName, currentUserId, onPressPick, onTailPick,
           accessibilityState={{ expanded }}
         >
           <View style={styles.dropperRow}>
-            <Image source={require('@/assets/logo.png')} style={styles.avatar} />
+            <View style={[styles.avatar, { backgroundColor: avatarColorFor(batch.dropperId) }]}>
+              <Text style={styles.avatarInitial}>{initialFor(dropperName)}</Text>
+            </View>
             <View>
               <Text style={styles.dropperName}>{dropperName || 'Gang member'}</Text>
               <Text style={styles.timestamp}>{timeAgo(batch.createdAt)}</Text>
             </View>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: status.color + '20', borderColor: status.color }]}>
+          <View style={[styles.statusPill, { backgroundColor: status.color + '20' }]}>
             <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
           </View>
         </TouchableOpacity>
@@ -94,15 +97,20 @@ function BatchCard({ batch, dropperName, currentUserId, onPressPick, onTailPick,
           accessibilityRole="button"
           accessibilityState={{ disabled: tailingAll, selected: allTailed }}
         >
-          <Text style={styles.tailAllText}>{allTailed ? '✓ Tailed all' : `Tail all ${picks.length}`}</Text>
+          {allTailed && <Check size={14} color={COLORS.bg} />}
+          <Text style={styles.tailAllText}>{allTailed ? 'Tailed all' : `Tail all ${picks.length}`}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
+          style={styles.expandHintRow}
           onPress={() => setExpanded(!expanded)}
           accessibilityRole="button"
           accessibilityState={{ expanded }}
         >
-          <Text style={styles.expandHint}>{expanded ? '▾ Hide picks' : `▸ Tap to see ${picks.length} picks`}</Text>
+          {expanded
+            ? <ChevronUp size={14} color={COLORS.textDim} />
+            : <ChevronDown size={14} color={COLORS.textDim} />}
+          <Text style={styles.expandHint}>{expanded ? 'Hide picks' : `Show ${picks.length} picks`}</Text>
         </TouchableOpacity>
 
         {expanded && (
@@ -140,10 +148,18 @@ function BatchCard({ batch, dropperName, currentUserId, onPressPick, onTailPick,
                 accessibilityLabel={`${item.opened ? 'Opened' : 'Open'} ${item.title}`}
                 accessibilityState={{ disabled: item.opened }}
               >
-                <Text style={styles.modalRowText} numberOfLines={1}>
-                  {item.opened ? '✓' : `${i + 1}.`} {item.title}
-                </Text>
-                {!item.opened && <Text style={styles.modalRowCta}>Open →</Text>}
+                <View style={styles.modalRowLeading}>
+                  {item.opened
+                    ? <Check size={14} color={COLORS.winning} />
+                    : <Text style={styles.modalRowIndex}>{i + 1}</Text>}
+                </View>
+                <Text style={styles.modalRowText} numberOfLines={1}>{item.title}</Text>
+                {!item.opened && (
+                  <View style={styles.modalRowCtaRow}>
+                    <Text style={styles.modalRowCta}>Open</Text>
+                    <ArrowRight size={14} color={COLORS.brand} />
+                  </View>
+                )}
               </TouchableOpacity>
             ))}
             <TouchableOpacity style={styles.modalDoneBtn} onPress={() => setLinkQueue(null)} accessibilityRole="button">
@@ -169,28 +185,33 @@ const styles = StyleSheet.create({
   body: { flex: 1, padding: SPACING.lg },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: SPACING.sm },
   dropperRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  avatar: { width: 32, height: 32, resizeMode: 'contain', borderRadius: RADIUS.full, backgroundColor: COLORS.bgInput },
-  dropperName: { fontSize: 14, fontWeight: '700', color: COLORS.text },
+  avatar: { width: 32, height: 32, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+  dropperName: { fontSize: 14, fontWeight: '500', color: COLORS.text },
   timestamp: { fontSize: 11, color: COLORS.textDim, marginTop: 1 },
-  statusPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: RADIUS.full, borderWidth: 1 },
-  statusText: { fontSize: 11, fontWeight: '700' },
-  title: { fontSize: 16, fontWeight: '700', color: COLORS.text, marginBottom: 2 },
+  statusPill: { paddingHorizontal: SPACING.sm, paddingVertical: SPACING.xs, borderRadius: RADIUS.full },
+  statusText: { fontSize: 11, fontWeight: '500' },
+  title: { fontSize: 16, fontWeight: '600', color: COLORS.text, marginBottom: 2 },
   summary: { fontSize: 13, color: COLORS.textMid, marginBottom: SPACING.lg },
-  tailAllBtn: { backgroundColor: COLORS.winning, paddingVertical: 12, borderRadius: RADIUS.md, alignItems: 'center' },
+  tailAllBtn: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: SPACING.xs, backgroundColor: COLORS.winning, paddingVertical: SPACING.md, borderRadius: RADIUS.md },
   tailAllBtnActive: { opacity: 0.85 },
-  tailAllText: { fontSize: 14, fontWeight: '700', color: COLORS.bg },
-  expandHint: { fontSize: 12, color: COLORS.textDim, textAlign: 'center', marginTop: SPACING.sm },
+  tailAllText: { fontSize: 14, fontWeight: '600', color: COLORS.bg },
+  expandHintRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: SPACING.xs, marginTop: SPACING.sm },
+  expandHint: { fontSize: 12, color: COLORS.textDim },
   innerList: { marginTop: SPACING.lg, paddingTop: SPACING.lg, borderTopWidth: 1, borderTopColor: COLORS.border, gap: SPACING.md },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', padding: SPACING.xl },
   modalCard: { backgroundColor: COLORS.bgCard, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.border, padding: SPACING.lg },
   modalTitleRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, marginBottom: SPACING.xs },
-  modalTitle: { fontSize: 17, fontWeight: '800', color: COLORS.text },
+  modalTitle: { fontSize: 17, fontWeight: '600', color: COLORS.text },
   modalSubtitle: { fontSize: 13, color: COLORS.textMid, marginBottom: SPACING.lg },
-  modalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: COLORS.border, gap: SPACING.sm },
+  modalRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: SPACING.md, borderBottomWidth: 1, borderBottomColor: COLORS.border, gap: SPACING.sm },
+  modalRowLeading: { width: 20, alignItems: 'center' },
+  modalRowIndex: { fontSize: 13, fontWeight: '500', color: COLORS.textMid },
   modalRowText: { flex: 1, fontSize: 14, fontWeight: '600', color: COLORS.text },
-  modalRowCta: { fontSize: 13, fontWeight: '700', color: COLORS.brand },
-  modalDoneBtn: { marginTop: SPACING.lg, backgroundColor: COLORS.brand, paddingVertical: 14, borderRadius: RADIUS.md, alignItems: 'center' },
-  modalDoneText: { fontSize: 15, fontWeight: '700', color: COLORS.bg },
+  modalRowCtaRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
+  modalRowCta: { fontSize: 13, fontWeight: '500', color: COLORS.brand },
+  modalDoneBtn: { marginTop: SPACING.lg, backgroundColor: COLORS.brand, paddingVertical: SPACING.lg, borderRadius: RADIUS.md, alignItems: 'center' },
+  modalDoneText: { fontSize: 15, fontWeight: '600', color: COLORS.bg },
 });
 
 export default memo(BatchCard);

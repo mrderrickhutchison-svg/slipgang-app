@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { View, Text, FlatList, TouchableOpacity, RefreshControl, Image, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Plus, ArrowRight } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { COLORS, SPACING, RADIUS } from '@/lib/theme';
 import { fetchMyGangs, fetchGangMembersMap } from '@/lib/gangs';
@@ -189,7 +190,8 @@ export default function Feed() {
           <Text style={styles.emptyTitle}>Join a gang first</Text>
           <Text style={styles.emptyText}>The Gang Feed shows picks from your crew. Create or join a gang to get started.</Text>
           <TouchableOpacity style={styles.emptyCta} onPress={() => router.push('/(tabs)/gang')} accessibilityRole="button">
-            <Text style={styles.emptyCtaText}>Go to Gang →</Text>
+            <Text style={styles.emptyCtaText}>Go to Gang</Text>
+            <ArrowRight size={14} color={COLORS.bg} />
           </TouchableOpacity>
         </View>
       );
@@ -198,7 +200,7 @@ export default function Feed() {
       <View style={styles.empty}>
         <Image source={require('@/assets/logo.png')} style={styles.emptyLogo} />
         <Text style={styles.emptyTitle}>No picks yet</Text>
-        <Text style={styles.emptyText}>No picks yet. Drop the first one!</Text>
+        <Text style={styles.emptyText}>Be the first to drop one</Text>
       </View>
     );
   };
@@ -210,12 +212,13 @@ export default function Feed() {
           <Image source={require('@/assets/logo.png')} style={styles.headerLogo} />
           <View>
             <Text style={styles.headerTitle}>SlipGang</Text>
-            <Text style={styles.headerSub}>GANG FEED</Text>
+            <Text style={styles.headerSub}>Gang Feed</Text>
           </View>
         </View>
         {gangs.length > 0 && (
           <TouchableOpacity style={styles.dropBtn} onPress={() => router.push('/pick/new')} accessibilityRole="button">
-            <Text style={styles.dropBtnText}>+ Drop a Pick</Text>
+            <Plus size={14} color={COLORS.bg} />
+            <Text style={styles.dropBtnText}>Drop a Pick</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -265,20 +268,20 @@ export default function Feed() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: SPACING.xl, paddingVertical: SPACING.md, borderBottomWidth: 1, borderBottomColor: COLORS.border },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
   headerLogo: { width: 44, height: 44, resizeMode: 'contain' },
   headerTitle: { fontSize: 18, fontWeight: '800', color: COLORS.brand },
-  headerSub: { fontSize: 9, fontWeight: '700', color: COLORS.textMid, letterSpacing: 3, marginTop: 1 },
-  dropBtn: { backgroundColor: COLORS.brand, paddingHorizontal: 14, paddingVertical: 10, borderRadius: RADIUS.full },
-  dropBtnText: { fontSize: 13, fontWeight: '700', color: COLORS.bg },
+  headerSub: { fontSize: 11, fontWeight: '600', color: COLORS.textMid, marginTop: 1 },
+  dropBtn: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, backgroundColor: COLORS.brand, paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.full },
+  dropBtnText: { fontSize: 13, fontWeight: '600', color: COLORS.bg },
   scroll: { flex: 1 },
   pickList: { padding: SPACING.lg, gap: SPACING.md },
   emptyFill: { flexGrow: 1 },
   empty: { alignItems: 'center', paddingTop: 60, paddingHorizontal: SPACING.xl },
   emptyLogo: { width: 80, height: 80, resizeMode: 'contain', marginBottom: 16, opacity: 0.6 },
-  emptyTitle: { fontSize: 20, fontWeight: '700', color: COLORS.text, marginBottom: 8 },
+  emptyTitle: { fontSize: 20, fontWeight: '600', color: COLORS.text, marginBottom: 8 },
   emptyText: { fontSize: 15, color: COLORS.textMid, textAlign: 'center' },
-  emptyCta: { marginTop: 20, backgroundColor: COLORS.brand, paddingHorizontal: 24, paddingVertical: 14, borderRadius: RADIUS.full },
-  emptyCtaText: { fontSize: 15, fontWeight: '700', color: COLORS.bg },
+  emptyCta: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginTop: 20, backgroundColor: COLORS.brand, paddingHorizontal: SPACING.xxl, paddingVertical: SPACING.md, borderRadius: RADIUS.full },
+  emptyCtaText: { fontSize: 15, fontWeight: '600', color: COLORS.bg },
   footerLoading: { paddingVertical: SPACING.xl, alignItems: 'center' },
 });
