@@ -92,6 +92,10 @@ export default function MyBets() {
   useEffect(() => {
     let channel;
     let cancelled = false;
+    // fetchBets is async; its setState calls land after real network I/O
+    // resolves, not synchronously during this effect, so this isn't the
+    // cascading-render case the rule targets - standard fetch-on-mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchBets();
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();

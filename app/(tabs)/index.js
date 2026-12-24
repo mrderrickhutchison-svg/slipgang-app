@@ -107,6 +107,10 @@ export default function Feed() {
   }, [loadingMore, hasMore, picks.length]);
 
   useEffect(() => {
+    // fetchFeed is async; its setState calls land after real network I/O
+    // resolves, not synchronously during this effect, so this isn't the
+    // cascading-render case the rule targets - standard fetch-on-mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchFeed();
     // tails has no gang_id of its own (it only carries pick_id/user_id), so
     // there's no column to scope this subscription to "tails on picks I can

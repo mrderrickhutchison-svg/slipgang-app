@@ -68,6 +68,10 @@ export default function Gang() {
     setLoading(false);
   }, []);
 
+  // fetchAll is async; its setState calls land after real network I/O
+  // resolves, not synchronously during this effect, so this isn't the
+  // cascading-render case the rule targets - standard fetch-on-mount.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const onRefresh = async () => { setRefreshing(true); await fetchAll(activeGangId); setRefreshing(false); };
