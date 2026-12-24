@@ -14,8 +14,13 @@ function PickCard({ pick, dropperName, currentUserId, onPress, onTail, onFade })
   const statusColor = PICK_STATUS_COLORS[pick.status] || COLORS.pending;
   const edgeColor = myAction === 'tail' ? COLORS.winning : myAction === 'fade' ? COLORS.losing : 'transparent';
 
+  // No accessibilityRole on this outer TouchableOpacity: it wraps two
+  // independently pressable Tail/Fade buttons, and a button can't contain
+  // another button (invalid HTML on web, ambiguous focus order with a
+  // screen reader). Still fully pressable and labeled for assistive tech,
+  // just without the "button" role/trait on the outer wrapper.
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`View pick: ${pick.title}`}>
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.8} accessibilityLabel={`View pick: ${pick.title}`}>
       <View style={[styles.edge, { backgroundColor: edgeColor }]} />
       <View style={styles.body}>
         <View style={styles.topRow}>
