@@ -9,7 +9,7 @@ import {
 } from '@/lib/gangs';
 
 jest.mock('@/lib/supabase', () => ({
-  supabase: { from: jest.fn() },
+  supabase: { from: jest.fn(), rpc: jest.fn() },
 }));
 
 beforeEach(() => {
@@ -130,27 +130,25 @@ describe('createGang', () => {
 });
 
 describe('joinGangByCode', () => {
-  test('looks up the gang by an exact, uppercased invite code', async () => {
-    const maybeSingle = jest.fn(() => Promise.resolve({ data: { id: 'g1', name: 'The Doghouse', invite_code: 'ABC123' }, error: null }));
-    const eq = jest.fn(() => ({ maybeSingle }));
+  test('looks up the gang via the invite-code RPC and joins it', async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ id: 'g1', name: 'The Doghouse', invite_code: 'ABC123' }], error: null });
     const memberInsert = jest.fn(() => Promise.resolve({ error: null }));
-
-    supabase.from.mockImplementation((table) => {
-      if (table === 'gangs') return { select: jest.fn(() => ({ eq })) };
-      if (table === 'gang_members') return { insert: memberInsert };
-    });
+    supabase.from.mockReturnValue({ insert: memberInsert });
 
     const gang = await joinGangByCode('user-2', ' abc123 ', 'Sharp Mike');
-    expect(eq).toHaveBeenCalledWith('invite_code', 'ABC123');
+    expect(supabase.rpc).toHaveBeenCalledWith('find_gang_by_invite_code', { p_invite_code: ' abc123 ' });
     expect(memberInsert).toHaveBeenCalledWith({ gang_id: 'g1', user_id: 'user-2', display_name: 'Sharp Mike' });
     expect(gang.name).toBe('The Doghouse');
   });
 
   test('throws a clear error when no gang matches the code', async () => {
-    const maybeSingle = jest.fn(() => Promise.resolve({ data: null, error: null }));
-    supabase.from.mockReturnValue({ select: jest.fn(() => ({ eq: jest.fn(() => ({ maybeSingle })) })) });
-
+    supabase.rpc.mockResolvedValue({ data: [], error: null });
     await expect(joinGangByCode('user-2', 'NOPE12', 'Sharp Mike')).rejects.toThrow('No gang found with that invite code.');
+  });
+
+  test('throws on an RPC error', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
+    await expect(joinGangByCode('user-2', 'ABC123', 'Sharp Mike')).rejects.toEqual({ message: 'boom' });
   });
 });
 
